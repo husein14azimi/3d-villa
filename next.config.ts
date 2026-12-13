@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  ...(basePath ? { basePath, assetPrefix: `${basePath}/` } : {}),
+  ...(basePath ? { basePath } : {}),
+  ...(isStaticExport ? { trailingSlash: true } : {}),
   images: {
     unoptimized: isStaticExport,
     remotePatterns: [

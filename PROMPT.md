@@ -69,8 +69,8 @@ Map every zone accurately to the attached floor plan (`WALL_HEIGHT = 3.25m`, `ME
   - Strict HUD rules: no `backdrop-filter` over the WebGL canvas, no static pill badges, no pulsating dots, and keep >= 85% of the viewport clear.
 
 ### 4. GitHub Pages Static Export & Workflow
-- Configure `next.config.ts` so `STATIC_EXPORT=true` (or `GITHUB_ACTIONS=true`) sets `output: 'export'`, `images: { unoptimized: true }`, and applies `basePath` / `assetPrefix` from `PAGES_BASE_PATH` while keeping `output: 'standalone'` for normal server runs.
-- Include `.github/workflows/deploy.yml` using `actions/checkout@v4`, `actions/setup-node@v4`, `actions/configure-pages@v5`, `npm ci`, `STATIC_EXPORT=true PAGES_BASE_PATH="${{ steps.pages.outputs.base_path }}" npm run build`, `touch out/.nojekyll`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4` so enabling GitHub Pages requires only selecting **Source: GitHub Actions**.
+- Configure `next.config.ts` so `STATIC_EXPORT=true` (or `GITHUB_ACTIONS=true`) sets `output: 'export'`, `trailingSlash: true`, `images: { unoptimized: true }`, and applies `basePath` from `PAGES_BASE_PATH` while keeping `output: 'standalone'` for normal server runs.
+- Include `.github/workflows/deploy.yml` using `actions/checkout@v4`, `actions/setup-node@v4` (Node 22 without `cache: "npm"` so repositories without `package-lock.json` never fail), `actions/cache@v4` for `~/.npm`, `actions/configure-pages@v5`, conditional `[ -f package-lock.json ] && npm ci || npm install --no-audit --no-fund`, `STATIC_EXPORT=true PAGES_BASE_PATH="${{ steps.pages.outputs.base_path }}" npm run build`, `touch out/.nojekyll`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4` so enabling GitHub Pages requires only selecting **Source: GitHub Actions**.
 
 ### 5. Unit Tests & Verification
 - Decouple room bounds, spawn clearance checks, curved staircase elevation, AABB collision + door toggling, and discovery scoring into pure TypeScript (`lib/villa/floorPlan.ts`) with `node:test` unit tests (`lib/villa/floorPlan.test.ts`) verifying every room spawn is collision-free.
