@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Villa Khane 3D — Interactive Architectural Villa Game',
   description:
-    'Explore a richly detailed 10x10m modern villa in 3D on mobile and desktop with interactive appliances, curved duplex stairs, sunlit atrium, and hidden architectural keys.',
+    'Explore a richly detailed single-story 10x10m modern villa in 3D on mobile and desktop with interactive appliances, sunlit atrium, pool patio, and hidden architectural keys.',
   openGraph: {
     title: 'Villa Khane 3D — Interactive Architectural Villa Game',
     description:

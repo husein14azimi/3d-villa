@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MEZZANINE_Y, WALL_HEIGHT } from './floorPlan';
+import { WALL_HEIGHT } from './floorPlan';
 import type { VillaMaterialLibrary } from './materials';
 import type { InteractableItem } from './types';
 import { villaAudio } from './audio';
@@ -72,15 +72,15 @@ export function buildArchitecture(
   // Kitchen floor zone (Zone 4) subtle marble/tile inlay
   addBox(villaGroup, 3.7, 0.02, 4.2, 3.05, 0.01, -2.85, mats.counterMarble, false, true);
   // Bathroom (Zone 8) & WC (Zone 6) tiled floors
-  addBox(villaGroup, 2.2, 0.02, 1.3, 0.05, 0.01, -2.5, mats.bathTile, false, true);
-  addBox(villaGroup, 3.2, 0.02, 1.2, -0.45, 0.01, -1.25, mats.bathTile, false, true);
+  addBox(villaGroup, 1.9, 0.02, 1.35, 0.2, 0.01, -2.52, mats.bathTile, false, true);
+  addBox(villaGroup, 2.6, 0.02, 1.2, -0.15, 0.01, -1.25, mats.bathTile, false, true);
   // Atrium (Zone 5) recessed stone/pebble courtyard pad
-  addBox(villaGroup, 2.15, 0.025, 1.8, 0.05, 0.012, -4.05, mats.patioStone, false, true);
+  addBox(villaGroup, 1.88, 0.025, 1.75, 0.2, 0.012, -4.1, mats.patioStone, false, true);
 
-  // Subtle decorative ceiling beam + "+3" formal lounge timber soffit border
+  // Decorative ceiling beam separating Living (3) & Formal (+3)
   addBox(villaGroup, 0.18, 0.22, 5.5, 1.15, WALL_HEIGHT - 0.11, 2.15, mats.oakWood, true, false);
 
-  // --- 2. STRUCTURAL COLUMNS (Matching the 8 green plan columns) ---
+  // --- 2. STRUCTURAL COLUMNS (Matching the 8 plan columns) ---
   const columns: Array<[number, number]> = [
     [-4.9, -4.9],
     [-4.9, -1.65],
@@ -96,100 +96,96 @@ export function buildArchitecture(
   }
 
   // --- 3. EXTERIOR WALLS WITH PANORAMIC GLAZING ---
-  // West Wall (continuous with small stairwell clerestory light window high up)
+  // West Wall
   addBox(villaGroup, 0.2, WALL_HEIGHT, 10.0, -5.0, WALL_HEIGHT / 2, 0, mats.wallMain);
 
   // East Wall (solid along kitchen & TV feature wall, with glazed window in upper dining)
-  addBox(villaGroup, 0.2, WALL_HEIGHT, 6.2, 5.0, WALL_HEIGHT / 2, 1.9, mats.wallMain); // formal TV side
-  addBox(villaGroup, 0.2, 1.0, 3.8, 5.0, 0.5, -3.1, mats.wallMain); // kitchen east sill
-  addBox(villaGroup, 0.2, 0.85, 3.8, 5.0, WALL_HEIGHT - 0.425, -3.1, mats.wallMain); // kitchen east header
+  addBox(villaGroup, 0.2, WALL_HEIGHT, 6.2, 5.0, WALL_HEIGHT / 2, 1.9, mats.wallMain);
+  addBox(villaGroup, 0.2, 1.0, 3.8, 5.0, 0.5, -3.1, mats.wallMain);
+  addBox(villaGroup, 0.2, 0.85, 3.8, 5.0, WALL_HEIGHT - 0.425, -3.1, mats.wallMain);
   addBox(villaGroup, 0.06, 1.4, 3.6, 5.0, 1.7, -3.1, mats.glassClear, false, false);
 
-  // North Wall (-Z): Bedroom window (-4.2..-2.5), Atrium glass (-1.05..1.15), Kitchen window (1.5..4.6)
+  // North Wall (-Z): Bedroom window (-3.8..-2.1), Corridor solid (-2.1..-0.75), Atrium glass (-0.75..1.15), Kitchen window (1.15..4.9)
   addBox(villaGroup, 1.2, WALL_HEIGHT, 0.2, -4.4, WALL_HEIGHT / 2, -5.0, mats.wallMain);
-  addBox(villaGroup, 1.7, 0.95, 0.2, -2.95, 0.475, -5.0, mats.wallMain); // bedroom N sill
+  addBox(villaGroup, 1.7, 0.95, 0.2, -2.95, 0.475, -5.0, mats.wallMain);
   addBox(villaGroup, 1.7, 0.8, 0.2, -2.95, WALL_HEIGHT - 0.4, -5.0, mats.wallMain);
   addBox(villaGroup, 1.7, 1.5, 0.06, -2.95, 1.7, -5.0, mats.glassClear, false, false);
-  // Dark window frame mullions for Bedroom N window
   addBox(villaGroup, 1.72, 0.06, 0.14, -2.95, 0.97, -5.0, mats.darkSteel, false, false);
   addBox(villaGroup, 0.06, 1.5, 0.14, -2.95, 1.7, -5.0, mats.darkSteel, false, false);
 
-  // Hallway & Atrium North glazing (x: -2.15..1.15)
-  addBox(villaGroup, 1.1, WALL_HEIGHT, 0.2, -1.6, WALL_HEIGHT / 2, -5.0, mats.wallMain);
-  addBox(villaGroup, 2.2, 0.35, 0.2, 0.05, 0.175, -5.0, mats.wallAccent);
-  addBox(villaGroup, 2.2, 0.35, 0.2, 0.05, WALL_HEIGHT - 0.175, -5.0, mats.wallAccent);
-  addBox(villaGroup, 2.2, 2.55, 0.06, 0.05, 1.62, -5.0, mats.glassClear, false, false);
+  // Hallway & Atrium North glazing (x: -2.10..1.15)
+  addBox(villaGroup, 1.35, WALL_HEIGHT, 0.2, -1.425, WALL_HEIGHT / 2, -5.0, mats.wallMain);
+  addBox(villaGroup, 1.9, 0.35, 0.2, 0.2, 0.175, -5.0, mats.wallAccent);
+  addBox(villaGroup, 1.9, 0.35, 0.2, 0.2, WALL_HEIGHT - 0.175, -5.0, mats.wallAccent);
+  addBox(villaGroup, 1.9, 2.55, 0.06, 0.2, 1.62, -5.0, mats.glassClear, false, false);
 
   // Kitchen North wall (x: 1.15..5.0)
   addBox(villaGroup, 3.85, 1.05, 0.2, 3.07, 0.525, -5.0, mats.wallMain);
   addBox(villaGroup, 3.85, 0.85, 0.2, 3.07, WALL_HEIGHT - 0.425, -5.0, mats.wallMain);
   addBox(villaGroup, 3.65, 1.35, 0.06, 3.07, 1.72, -5.0, mats.glassClear, false, false);
 
-  // South Wall (+Z): Main Entrance Doorway (x: -4.55..-3.55) + Panoramic Villa Windows!
-  addBox(villaGroup, 0.55, WALL_HEIGHT, 0.2, -4.82, WALL_HEIGHT / 2, 5.0, mats.wallMain);
-  addBox(villaGroup, 1.0, 0.95, 0.2, -4.05, WALL_HEIGHT - 0.475, 5.0, mats.wallMain); // header above front door
-  // South glazing bays (Living + Formal Reception panoramic floor-to-ceiling windows)
-  addBox(villaGroup, 8.55, 0.28, 0.2, 0.72, 0.14, 5.0, mats.wallAccent); // low sill
-  addBox(villaGroup, 8.55, 0.48, 0.2, 0.72, WALL_HEIGHT - 0.24, 5.0, mats.wallMain); // lintel
-  addBox(villaGroup, 8.4, 2.5, 0.06, 0.72, 1.52, 5.0, mats.glassClear, false, false);
-  // Steel mullions along South panoramic glass
-  for (const mx of [-3.48, -1.9, -0.1, 1.5, 3.2, 4.8]) {
+  // South Wall (+Z): Wide Front Entrance Doorway (x: -4.58..-3.48) + Panoramic Windows
+  addBox(villaGroup, 0.52, WALL_HEIGHT, 0.2, -4.84, WALL_HEIGHT / 2, 5.0, mats.wallMain);
+  addBox(villaGroup, 1.1, 0.95, 0.2, -4.03, WALL_HEIGHT - 0.475, 5.0, mats.wallMain);
+  addBox(villaGroup, 8.48, 0.28, 0.2, 0.76, 0.14, 5.0, mats.wallAccent);
+  addBox(villaGroup, 8.48, 0.48, 0.2, 0.76, WALL_HEIGHT - 0.24, 5.0, mats.wallMain);
+  addBox(villaGroup, 8.36, 2.5, 0.06, 0.76, 1.52, 5.0, mats.glassClear, false, false);
+  for (const mx of [-3.42, -1.9, -0.1, 1.5, 3.2, 4.8]) {
     addBox(villaGroup, 0.07, 2.52, 0.14, mx, 1.52, 5.0, mats.darkSteel, true, false);
   }
 
-  // --- 4. INTERIOR PARTITION WALLS ---
-  // Bedroom 7 East wall
-  addBox(villaGroup, 0.14, WALL_HEIGHT, 3.15, -2.15, WALL_HEIGHT / 2, -3.42, mats.wallMain);
-  // Bedroom 7 South wall (doorway x: -3.05..-2.15)
-  addBox(villaGroup, 1.95, WALL_HEIGHT, 0.14, -4.02, WALL_HEIGHT / 2, -1.85, mats.wallMain);
-  addBox(villaGroup, 0.9, 0.95, 0.14, -2.6, WALL_HEIGHT - 0.475, -1.85, mats.wallMain);
+  // --- 4. INTERIOR PARTITION WALLS (Wide Corridors & Unobstructed Bedroom Entrance) ---
+  // Bedroom 7 East wall (x = -2.05)
+  addBox(villaGroup, 0.14, WALL_HEIGHT, 3.15, -2.05, WALL_HEIGHT / 2, -3.42, mats.wallMain);
+  // Bedroom 7 South wall (wide unobstructed doorway at x: -3.02..-2.08)
+  addBox(villaGroup, 1.98, WALL_HEIGHT, 0.14, -4.01, WALL_HEIGHT / 2, -1.85, mats.wallMain);
+  addBox(villaGroup, 0.94, 0.95, 0.14, -2.55, WALL_HEIGHT - 0.475, -1.85, mats.wallMain);
 
-  // Atrium 5 West glass wall (doorway z: -4.55..-3.55)
-  addBox(villaGroup, 0.08, WALL_HEIGHT, 0.45, -1.05, WALL_HEIGHT / 2, -4.77, mats.glassClear, false, false);
-  addBox(villaGroup, 0.08, WALL_HEIGHT, 0.4, -1.05, WALL_HEIGHT / 2, -3.35, mats.glassClear, false, false);
-  addBox(villaGroup, 0.08, 0.95, 1.0, -1.05, WALL_HEIGHT - 0.475, -4.05, mats.glassClear, false, false);
-  // Atrium aluminum frames
-  addBox(villaGroup, 0.1, WALL_HEIGHT, 0.06, -1.05, WALL_HEIGHT / 2, -4.55, mats.darkSteel, false, false);
-  addBox(villaGroup, 0.1, WALL_HEIGHT, 0.06, -1.05, WALL_HEIGHT / 2, -3.55, mats.darkSteel, false, false);
+  // Atrium 5 West glass wall (x = -0.75, wide sliding doorway z: -4.60..-3.50)
+  addBox(villaGroup, 0.08, WALL_HEIGHT, 0.4, -0.75, WALL_HEIGHT / 2, -4.8, mats.glassClear, false, false);
+  addBox(villaGroup, 0.08, WALL_HEIGHT, 0.3, -0.75, WALL_HEIGHT / 2, -3.35, mats.glassClear, false, false);
+  addBox(villaGroup, 0.08, 0.95, 1.1, -0.75, WALL_HEIGHT - 0.475, -4.05, mats.glassClear, false, false);
+  addBox(villaGroup, 0.1, WALL_HEIGHT, 0.06, -0.75, WALL_HEIGHT / 2, -4.6, mats.darkSteel, false, false);
+  addBox(villaGroup, 0.1, WALL_HEIGHT, 0.06, -0.75, WALL_HEIGHT / 2, -3.5, mats.darkSteel, false, false);
 
-  // Atrium 5 South glass/frosted divider to Full Bath 8
-  addBox(villaGroup, 2.2, 1.35, 0.14, 0.05, 0.675, -3.15, mats.wallMain);
-  addBox(villaGroup, 2.2, 1.9, 0.08, 0.05, 2.3, -3.15, mats.glassFrosted, false, false);
+  // Atrium 5 South frosted divider to Full Bath 8 (z = -3.20)
+  addBox(villaGroup, 1.9, 1.35, 0.14, 0.2, 0.675, -3.2, mats.wallMain);
+  addBox(villaGroup, 1.9, 1.9, 0.08, 0.2, 2.3, -3.2, mats.glassFrosted, false, false);
 
   // Core East Wall (separating Kitchen 4 from Atrium 5, Bath 8, WC 6)
-  // Atrium portion is glass! Bath/WC portion is solid wall.
-  addBox(villaGroup, 0.08, WALL_HEIGHT, 1.85, 1.15, WALL_HEIGHT / 2, -4.07, mats.glassClear, false, false);
-  addBox(villaGroup, 0.1, WALL_HEIGHT, 0.06, 1.15, WALL_HEIGHT / 2, -3.15, mats.darkSteel, false, false);
-  addBox(villaGroup, 0.14, WALL_HEIGHT, 2.5, 1.15, WALL_HEIGHT / 2, -1.9, mats.wallMain);
+  addBox(villaGroup, 0.08, WALL_HEIGHT, 1.8, 1.15, WALL_HEIGHT / 2, -4.1, mats.glassClear, false, false);
+  addBox(villaGroup, 0.1, WALL_HEIGHT, 0.06, 1.15, WALL_HEIGHT / 2, -3.2, mats.darkSteel, false, false);
+  addBox(villaGroup, 0.14, WALL_HEIGHT, 2.55, 1.15, WALL_HEIGHT / 2, -1.925, mats.wallMain);
 
-  // Bath 8 West wall (doorway z: -2.95..-2.15)
-  addBox(villaGroup, 0.14, WALL_HEIGHT, 0.2, -1.05, WALL_HEIGHT / 2, -3.05, mats.wallMain);
-  addBox(villaGroup, 0.14, WALL_HEIGHT, 0.3, -1.05, WALL_HEIGHT / 2, -2.0, mats.wallMain);
-  addBox(villaGroup, 0.14, 0.95, 0.8, -1.05, WALL_HEIGHT - 0.475, -2.55, mats.wallMain);
+  // Bath 8 West wall (x = -0.75, wide doorway z: -3.02..-2.08)
+  addBox(villaGroup, 0.14, WALL_HEIGHT, 0.18, -0.75, WALL_HEIGHT / 2, -3.11, mats.wallMain);
+  addBox(villaGroup, 0.14, WALL_HEIGHT, 0.23, -0.75, WALL_HEIGHT / 2, -1.965, mats.wallMain);
+  addBox(villaGroup, 0.14, 0.95, 0.94, -0.75, WALL_HEIGHT - 0.475, -2.55, mats.wallMain);
 
-  // Bath 8 / WC 6 shared wall
-  addBox(villaGroup, 2.2, WALL_HEIGHT, 0.14, 0.05, WALL_HEIGHT / 2, -1.85, mats.wallMain);
+  // Bath 8 / WC 6 shared wall (z = -1.85)
+  addBox(villaGroup, 1.9, WALL_HEIGHT, 0.14, 0.2, WALL_HEIGHT / 2, -1.85, mats.wallMain);
 
-  // WC 6 North wall (outer door x: -1.95..-1.15)
-  addBox(villaGroup, 0.14, WALL_HEIGHT, 0.14, -2.02, WALL_HEIGHT / 2, -1.85, mats.wallMain);
-  addBox(villaGroup, 0.85, 0.95, 0.14, -1.55, WALL_HEIGHT - 0.475, -1.85, mats.wallMain);
+  // WC 6 North wall (outer door x: -1.38..-0.48, right post x: -0.48..-0.15)
+  addBox(villaGroup, 0.33, WALL_HEIGHT, 0.14, -0.315, WALL_HEIGHT / 2, -1.85, mats.wallMain);
+  addBox(villaGroup, 0.9, 0.95, 0.14, -0.93, WALL_HEIGHT - 0.475, -1.85, mats.wallMain);
 
   // WC 6 West & South walls
-  addBox(villaGroup, 0.14, WALL_HEIGHT, 1.2, -2.05, WALL_HEIGHT / 2, -1.25, mats.wallMain);
-  addBox(villaGroup, 3.2, WALL_HEIGHT, 0.14, -0.45, WALL_HEIGHT / 2, -0.68, mats.wallMain);
+  addBox(villaGroup, 0.14, WALL_HEIGHT, 1.2, -1.45, WALL_HEIGHT / 2, -1.25, mats.wallMain);
+  addBox(villaGroup, 2.6, WALL_HEIGHT, 0.14, -0.15, WALL_HEIGHT / 2, -0.68, mats.wallMain);
 
-  // WC 6 Inner partition (doorway z: -1.65..-0.90)
-  addBox(villaGroup, 0.12, WALL_HEIGHT, 0.22, -0.65, WALL_HEIGHT / 2, -1.74, mats.wallMain);
-  addBox(villaGroup, 0.12, WALL_HEIGHT, 0.25, -0.65, WALL_HEIGHT / 2, -0.78, mats.wallMain);
-  addBox(villaGroup, 0.12, 0.95, 0.75, -0.65, WALL_HEIGHT - 0.475, -1.27, mats.wallMain);
+  // WC 6 Inner partition (x = -0.15, doorway z: -1.68..-0.85)
+  addBox(villaGroup, 0.12, WALL_HEIGHT, 0.17, -0.15, WALL_HEIGHT / 2, -1.765, mats.wallMain);
+  addBox(villaGroup, 0.12, WALL_HEIGHT, 0.2, -0.15, WALL_HEIGHT / 2, -0.75, mats.wallMain);
+  addBox(villaGroup, 0.12, 0.95, 0.83, -0.15, WALL_HEIGHT - 0.475, -1.265, mats.wallMain);
 
   // --- 5. DECORATIVE WOOD SCREEN ("دید کور") via InstancedMesh ---
+  // Aligned neatly west of Bedroom 7 door (x = -3.08) so hallway entry is 1.63m wide!
   const slatCount = 10;
   const slatGeo = trackGeo(new THREE.BoxGeometry(0.05, 2.85, 0.07));
   const slatInst = new THREE.InstancedMesh(slatGeo, mats.oakWood, slatCount);
   const dummy = new THREE.Object3D();
   for (let i = 0; i < slatCount; i++) {
-    dummy.position.set(-2.38, 1.425, -1.6 + i * 0.105);
+    dummy.position.set(-3.08, 1.425, -1.6 + i * 0.105);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
@@ -200,7 +196,7 @@ export function buildArchitecture(
   slatInst.receiveShadow = true;
   villaGroup.add(slatInst);
 
-  // --- 6. INTERACTIVE DOORS (with brass handles & jambs) ---
+  // --- 6. INTERACTIVE DOORS (wide apertures & brass lever handles) ---
   const createHingedDoor = (
     doorId: string,
     label: string,
@@ -218,7 +214,6 @@ export function buildArchitecture(
     pivot.rotation.y = baseRotY;
 
     const leaf = addBox(pivot, width, height, 0.055, width / 2, height / 2, 0, mat, true, true);
-    // Brass lever handles on both sides
     addBox(pivot, 0.12, 0.03, 0.08, width - 0.12, 1.02, 0.04, mats.brassMetal, false, false);
     addBox(pivot, 0.12, 0.03, 0.08, width - 0.12, 1.02, -0.04, mats.brassMetal, false, false);
 
@@ -236,7 +231,6 @@ export function buildArchitecture(
     doors.push(doorState);
 
     const worldPos = new THREE.Vector3(hingeX, 1.1, hingeZ);
-    // Offset slightly toward door center
     worldPos.x += Math.cos(-baseRotY) * (width * 0.5);
     worldPos.z += Math.sin(-baseRotY) * (width * 0.5);
 
@@ -247,7 +241,7 @@ export function buildArchitecture(
       roomId,
       mesh: leaf,
       worldPos,
-      radius: 1.75,
+      radius: 1.95,
       onInteract: () => {
         doorState.isOpen = !doorState.isOpen;
         doorState.targetValue = doorState.isOpen ? baseRotY + openAngle : baseRotY;
@@ -259,24 +253,24 @@ export function buildArchitecture(
     });
   };
 
-  // Front Entrance Door (swings inward North-East)
-  createHingedDoor('front_door', 'Front Entrance Door', 'lobby', -4.53, 4.95, 0.96, 2.26, 0, Math.PI * 0.48, mats.darkWalnut);
-  // Bedroom Door
-  createHingedDoor('bedroom_door', 'Bedroom Door', 'bedroom', -3.03, -1.85, 0.86, 2.22, 0, Math.PI * 0.48, mats.oakWood);
-  // Bathroom Door (swings West-to-East inward)
-  createHingedDoor('bathroom_door', 'Bathroom Door', 'bathroom', -1.05, -2.93, 0.78, 2.22, -Math.PI * 0.5, Math.PI * 0.48, mats.oakWood);
-  // WC Anteroom Outer Door
-  createHingedDoor('wc_outer_door', 'Powder Room Door', 'wc', -1.92, -1.85, 0.78, 2.22, 0, -Math.PI * 0.46, mats.oakWood);
-  // WC Inner Door
-  createHingedDoor('wc_inner_door', 'WC Stall Door', 'wc', -0.65, -1.62, 0.72, 2.22, -Math.PI * 0.5, Math.PI * 0.45, mats.oakWood);
+  // Front Entrance Door (1.06m leaf)
+  createHingedDoor('front_door', 'Front Entrance Door', 'lobby', -4.56, 4.95, 1.06, 2.26, 0, Math.PI * 0.48, mats.darkWalnut);
+  // Bedroom Door (0.90m leaf, unobstructed on both sides)
+  createHingedDoor('bedroom_door', 'Bedroom Door', 'bedroom', -3.0, -1.85, 0.9, 2.22, 0, Math.PI * 0.48, mats.oakWood);
+  // Bathroom Door (0.90m leaf)
+  createHingedDoor('bathroom_door', 'Bathroom Door', 'bathroom', -0.75, -3.0, 0.9, 2.22, -Math.PI * 0.5, Math.PI * 0.48, mats.oakWood);
+  // WC Anteroom Outer Door (0.86m leaf)
+  createHingedDoor('wc_outer_door', 'Powder Room Door', 'wc', -1.36, -1.85, 0.86, 2.22, 0, -Math.PI * 0.46, mats.oakWood);
+  // WC Inner Door (0.79m leaf)
+  createHingedDoor('wc_inner_door', 'WC Stall Door', 'wc', -0.15, -1.66, 0.79, 2.22, -Math.PI * 0.5, Math.PI * 0.45, mats.oakWood);
 
-  // Atrium Sliding Glass Door
+  // Atrium Sliding Glass Door (1.08m clear width)
   const atriumPivot = new THREE.Group();
-  atriumPivot.position.set(-1.05, 0, -4.05);
-  const atriumLeaf = addBox(atriumPivot, 0.05, 2.25, 0.98, 0, 1.125, 0, mats.glassClear, false, false);
-  addBox(atriumPivot, 0.07, 2.25, 0.06, 0, 1.125, 0.46, mats.darkSteel, false, false);
-  addBox(atriumPivot, 0.07, 2.25, 0.06, 0, 1.125, -0.46, mats.darkSteel, false, false);
-  addBox(atriumPivot, 0.09, 0.25, 0.04, 0, 1.05, 0.36, mats.brassMetal, false, false);
+  atriumPivot.position.set(-0.75, 0, -4.05);
+  const atriumLeaf = addBox(atriumPivot, 0.05, 2.25, 1.08, 0, 1.125, 0, mats.glassClear, false, false);
+  addBox(atriumPivot, 0.07, 2.25, 0.06, 0, 1.125, 0.51, mats.darkSteel, false, false);
+  addBox(atriumPivot, 0.07, 2.25, 0.06, 0, 1.125, -0.51, mats.darkSteel, false, false);
+  addBox(atriumPivot, 0.09, 0.25, 0.04, 0, 1.05, 0.38, mats.brassMetal, false, false);
   villaGroup.add(atriumPivot);
   const atriumDoorState: DoorAnimationState = {
     doorId: 'atrium_door',
@@ -285,7 +279,7 @@ export function buildArchitecture(
     currentValue: -4.05,
     targetValue: -4.05,
     mode: 'slide',
-    slideDistance: 0.92,
+    slideDistance: 1.02,
   };
   doors.push(atriumDoorState);
   interactables.push({
@@ -294,11 +288,11 @@ export function buildArchitecture(
     actionVerb: 'Slide Door',
     roomId: 'atrium',
     mesh: atriumLeaf,
-    worldPos: new THREE.Vector3(-1.05, 1.1, -4.05),
-    radius: 1.75,
+    worldPos: new THREE.Vector3(-0.75, 1.1, -4.05),
+    radius: 1.95,
     onInteract: () => {
       atriumDoorState.isOpen = !atriumDoorState.isOpen;
-      atriumDoorState.targetValue = atriumDoorState.isOpen ? -3.15 : -4.05;
+      atriumDoorState.targetValue = atriumDoorState.isOpen ? -3.05 : -4.05;
       openDoorMap.atrium_door = atriumDoorState.isOpen;
       villaAudio.playDoor(atriumDoorState.isOpen);
       onDoorToggle?.('atrium_door', atriumDoorState.isOpen);
@@ -306,43 +300,44 @@ export function buildArchitecture(
     },
   });
 
-  // --- 7. CURVED DUPLEX STAIRCASE (Zone 2) & UPPER MEZZANINE GALLERY ---
+  // --- 7. NON-INTERACTIVE ARCHITECTURAL CURVED STAIRCASE SCULPTURE (Zone 2, Ground Floor Feature) ---
+  // Purely visual feature matching the ground-floor plan; capped cleanly below single-story ceiling (y <= 3.15m).
   const stairGroup = new THREE.Group();
-  const straightSteps = 8;
-  const straightRise = (MEZZANINE_Y * 0.52) / straightSteps;
-  const straightRun = (2.65 - 0.2) / straightSteps;
+  const STAIR_TOP_Y = 2.25;
+  const straightSteps = 7;
+  const straightRise = (STAIR_TOP_Y * 0.52) / straightSteps;
+  const straightRun = (2.05 - 0.25) / straightSteps;
 
   const balusterPositions: Array<[number, number, number]> = [];
 
   for (let i = 0; i < straightSteps; i++) {
     const sy = (i + 0.5) * straightRise;
-    const sz = 2.65 - (i + 0.5) * straightRun;
-    addBox(stairGroup, 1.48, 0.075, straightRun + 0.03, -4.1, sy, sz, mats.oakWood, true, true);
-    // Riser plate
-    addBox(stairGroup, 1.42, straightRise, 0.04, -4.1, sy - straightRise * 0.45, sz + straightRun * 0.42, mats.wallMain, false, true);
-    balusterPositions.push([-3.38, sy + 0.45, sz]);
+    const sz = 2.05 - (i + 0.5) * straightRun;
+    addBox(stairGroup, 1.34, 0.075, straightRun + 0.03, -4.2, sy, sz, mats.oakWood, true, true);
+    addBox(stairGroup, 1.28, straightRise, 0.04, -4.2, sy - straightRise * 0.45, sz + straightRun * 0.42, mats.wallMain, false, true);
+    balusterPositions.push([-3.55, sy + 0.4, sz]);
   }
 
-  // Curved upper flight around pivot (-2.95, 0.20)
-  const curveSteps = 8;
-  const curveBaseY = MEZZANINE_Y * 0.52;
-  const curveRise = (MEZZANINE_Y * 0.48) / curveSteps;
-  const pivotX = -2.95;
-  const pivotZ = 0.2;
+  // Curved upper quarter-turn flight around pivot (-3.22, 0.25)
+  const curveSteps = 7;
+  const curveBaseY = STAIR_TOP_Y * 0.52;
+  const curveRise = (STAIR_TOP_Y * 0.48) / curveSteps;
+  const pivotX = -3.22;
+  const pivotZ = 0.25;
   const railPoints: THREE.Vector3[] = [
-    new THREE.Vector3(-3.38, 0.92, 2.55),
-    new THREE.Vector3(-3.38, curveBaseY + 0.9, 0.25),
+    new THREE.Vector3(-3.55, 0.85, 1.98),
+    new THREE.Vector3(-3.55, curveBaseY + 0.82, 0.28),
   ];
 
   for (let i = 0; i < curveSteps; i++) {
     const t = (i + 0.5) / curveSteps;
-    const angle = t * (Math.PI * 0.5); // 0 (West) -> PI/2 (North)
-    const midR = 1.15;
+    const angle = t * (Math.PI * 0.5);
+    const midR = 0.98;
     const tx = pivotX - Math.cos(angle) * midR;
     const tz = pivotZ - Math.sin(angle) * midR;
     const ty = curveBaseY + (i + 0.5) * curveRise;
 
-    const treadGeo = trackGeo(new THREE.BoxGeometry(1.48, 0.075, 0.36));
+    const treadGeo = trackGeo(new THREE.BoxGeometry(1.32, 0.075, 0.32));
     const tread = new THREE.Mesh(treadGeo, mats.oakWood);
     tread.position.set(tx, ty, tz);
     tread.rotation.y = -angle;
@@ -350,16 +345,14 @@ export function buildArchitecture(
     tread.receiveShadow = true;
     stairGroup.add(tread);
 
-    // Inner & outer handrail curve points
-    const innerR = 0.44;
+    const innerR = 0.34;
     const bx = pivotX - Math.cos(angle) * innerR;
     const bz = pivotZ - Math.sin(angle) * innerR;
-    balusterPositions.push([bx, ty + 0.42, bz]);
-    railPoints.push(new THREE.Vector3(bx, ty + 0.9, bz));
+    balusterPositions.push([bx, ty + 0.38, bz]);
+    railPoints.push(new THREE.Vector3(bx, ty + 0.82, bz));
   }
 
-  // Instanced brass balusters (0.84m height terminates cleanly inside underside of handrail)
-  const balGeo = trackGeo(new THREE.CylinderGeometry(0.018, 0.018, 0.84, 8));
+  const balGeo = trackGeo(new THREE.CylinderGeometry(0.017, 0.017, 0.78, 8));
   const balInst = new THREE.InstancedMesh(balGeo, mats.brassMetal, balusterPositions.length);
   balusterPositions.forEach(([bx, by, bz], idx) => {
     dummy.position.set(bx, by, bz);
@@ -371,49 +364,33 @@ export function buildArchitecture(
   balInst.computeBoundingSphere();
   stairGroup.add(balInst);
 
-  // Sweeping Handrail Tube
-  railPoints.push(new THREE.Vector3(-2.45, MEZZANINE_Y + 0.9, -0.35));
+  railPoints.push(new THREE.Vector3(-3.18, STAIR_TOP_Y + 0.8, -0.35));
   const railCurve = new THREE.CatmullRomCurve3(railPoints);
-  const railGeo = trackGeo(new THREE.TubeGeometry(railCurve, 36, 0.034, 8, false));
+  const railGeo = trackGeo(new THREE.TubeGeometry(railCurve, 32, 0.032, 8, false));
   const railMesh = new THREE.Mesh(railGeo, mats.darkWalnut);
   railMesh.castShadow = true;
   stairGroup.add(railMesh);
   villaGroup.add(stairGroup);
 
-  // --- 8. UPPER MEZZANINE GALLERY LOFT (y = MEZZANINE_Y) ---
-  // Main loft platform + clean plaster underside soffit (prevents upside-down wood planks)
-  addBox(villaGroup, 3.45, 0.14, 4.25, -3.15, MEZZANINE_Y - 0.07, 0.55, mats.floorMain, true, true);
-  addBox(villaGroup, 3.45, 0.04, 4.25, -3.15, MEZZANINE_Y - 0.16, 0.55, mats.wallMain, false, true);
-  // Glass & oak gallery railing along East edge (x = -1.45) and South edge (z = 2.65)
-  addBox(villaGroup, 0.04, 0.92, 4.2, -1.45, MEZZANINE_Y + 0.46, 0.55, mats.glassClear, false, false);
-  addBox(villaGroup, 0.06, 0.05, 4.24, -1.45, MEZZANINE_Y + 0.94, 0.55, mats.darkWalnut, true, false);
-  addBox(villaGroup, 3.42, 0.92, 0.04, -3.15, MEZZANINE_Y + 0.46, 2.65, mats.glassClear, false, false);
-  addBox(villaGroup, 3.44, 0.05, 0.06, -3.15, MEZZANINE_Y + 0.94, 2.65, mats.darkWalnut, true, false);
+  // --- 8. SINGLE-STORY FLAT ARCHITECTURAL ROOF & SKYLIGHT ATRIUM PERGOLA ---
+  // West roof wing (Bedroom 7 + Staircase Alcove + Lobby + West Living): x -5.1..-0.75
+  addBox(roofGroup, 4.35, 0.22, 10.2, -2.925, WALL_HEIGHT + 0.11, 0, mats.roofConcrete);
+  // East roof wing (Kitchen + Formal Reception + East Living): x 1.15..5.1
+  addBox(roofGroup, 3.95, 0.22, 10.2, 3.125, WALL_HEIGHT + 0.11, 0, mats.roofConcrete);
+  // Center roof band south of Atrium (Bath 8 + WC 6 + Center Living): x -0.75..1.15, z -3.2..5.1
+  addBox(roofGroup, 1.9, 0.22, 8.3, 0.2, WALL_HEIGHT + 0.11, 0.95, mats.roofConcrete);
 
-  // --- 9. ROOF & SKYLIGHT ATRIUM PERGOLA (Cutaway toggleable!) ---
-  // North roof over Bedroom/Bath/Kitchen (with cutout directly above Zone 5 Atrium!)
-  addBox(roofGroup, 4.0, 0.22, 4.4, -3.1, WALL_HEIGHT + 0.11, -3.0, mats.roofConcrete);
-  addBox(roofGroup, 4.1, 0.22, 4.4, 3.15, WALL_HEIGHT + 0.11, -3.0, mats.roofConcrete);
-  // Central roof band over Bath 8 & WC 6 (south of Atrium)
-  addBox(roofGroup, 2.3, 0.22, 2.6, 0.05, WALL_HEIGHT + 0.11, -1.9, mats.roofConcrete);
-  // Double-height / Living & Formal South roof slab + dark steel fascia trim
-  addBox(roofGroup, 6.7, 0.22, 6.0, 1.85, WALL_HEIGHT + 0.11, 2.2, mats.roofConcrete);
+  // Crisp Dark Steel Fascia Trim around all 4 perimeter roof edges
   addBox(roofGroup, 10.3, 0.1, 0.08, 0, WALL_HEIGHT + 0.22, 5.14, mats.darkSteel, false, false);
+  addBox(roofGroup, 10.3, 0.1, 0.08, 0, WALL_HEIGHT + 0.22, -5.14, mats.darkSteel, false, false);
   addBox(roofGroup, 0.08, 0.1, 10.3, 5.14, WALL_HEIGHT + 0.22, 0, mats.darkSteel, false, false);
-  // High roof over Mezzanine Loft (y = 5.45) + West clerestory wall
-  addBox(roofGroup, 3.8, 0.24, 4.6, -3.25, 5.55, 0.55, mats.roofConcrete);
-  addBox(roofGroup, 3.84, 0.1, 4.64, -3.25, 5.66, 0.55, mats.darkSteel, false, false);
-  addBox(roofGroup, 0.2, 2.3, 4.6, -5.0, 4.4, 0.55, mats.wallMain);
-  addBox(roofGroup, 3.6, 2.3, 0.2, -3.2, 4.4, -1.65, mats.wallMain);
-  // Clerestory east glass above mezzanine
-  addBox(roofGroup, 0.08, 2.2, 4.3, -1.45, 4.4, 0.55, mats.glassClear, false, false);
-  addBox(roofGroup, 3.5, 2.2, 0.08, -3.2, 4.4, 2.75, mats.glassClear, false, false);
+  addBox(roofGroup, 0.08, 0.1, 10.3, -5.14, WALL_HEIGHT + 0.22, 0, mats.darkSteel, false, false);
 
-  // Skylight Atrium Timber Pergola Louvers over Zone 5
-  const louverGeo = trackGeo(new THREE.BoxGeometry(2.2, 0.14, 0.06));
+  // Skylight Atrium Timber Pergola Louvers over Zone 5 (x: -0.75..1.15, z: -5.0..-3.2)
+  const louverGeo = trackGeo(new THREE.BoxGeometry(1.9, 0.14, 0.06));
   const louverInst = new THREE.InstancedMesh(louverGeo, mats.oakWood, 8);
   for (let i = 0; i < 8; i++) {
-    dummy.position.set(0.05, WALL_HEIGHT + 0.08, -4.9 + i * 0.25);
+    dummy.position.set(0.2, WALL_HEIGHT + 0.08, -4.9 + i * 0.24);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
@@ -422,8 +399,7 @@ export function buildArchitecture(
   louverInst.computeBoundingSphere();
   louverInst.castShadow = true;
   roofGroup.add(louverInst);
-  // Glass skylight pane above pergola
-  addBox(roofGroup, 2.25, 0.04, 1.9, 0.05, WALL_HEIGHT + 0.17, -4.05, mats.glassClear, false, false);
+  addBox(roofGroup, 1.95, 0.04, 1.85, 0.2, WALL_HEIGHT + 0.17, -4.1, mats.glassClear, false, false);
 
   villaGroup.add(roofGroup);
 

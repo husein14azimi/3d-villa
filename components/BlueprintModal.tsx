@@ -61,12 +61,8 @@ export default function BlueprintModal({
               const isVisited = visitedRooms.includes(room.id);
               const roomKey = GOLDEN_KEYS.find((k) => k.roomId === room.id);
               const keyCollected = roomKey ? collectedKeys.includes(roomKey.id) : true;
-              const isMezz = room.id === 'mezzanine';
-
-              // Position Mezzanine as an inset dashed badge inside the upper-right of Zone 2 without overlapping Zone 2's bottom label
-              const style: React.CSSProperties = isMezz
-                ? { left: '5%', top: '36%', width: '19%', height: '16%', zIndex: 15 }
-                : room.id === 'garden'
+              const style: React.CSSProperties =
+                room.id === 'garden'
                   ? { left: '0%', top: '87%', width: '100%', height: '13%' }
                   : {
                       left: `${room.mapRect.x}%`,
@@ -85,8 +81,6 @@ export default function BlueprintModal({
                   }}
                   style={style}
                   className={`absolute p-1.5 flex flex-col items-start justify-between text-left transition-colors border ${
-                    isMezz ? 'border-dashed rounded-lg' : ''
-                  } ${
                     isCurrent
                       ? 'bg-[#d99b38]/30 border-[#f5c451] text-white z-20'
                       : isVisited

@@ -42,29 +42,30 @@ Map every zone accurately to the attached floor plan (`WALL_HEIGHT = 3.25m`, `ME
    - North L-counter with marble top & tiled backsplash: interactive **Double Sink & Faucet** (running water stream + splash particles), interactive **Espresso Machine** (brew burst + steam), and interactive **4-Burner Gas Stove** (ignites blue flame rings + rising steam from stockpot beneath stainless range hood).
    - East pantry counter with interactive **Stainless Refrigerator** whose hinged door swings open smoothly to reveal lit interior shelves, milk, juice, and fruit.
    - **Peninsula Breakfast Bar** with 3 teal bar stools on the kitchen side + attached **Dining Table** with 3 chairs on the south side and a toggleable **Porcelain Dinnerware & Goblet Feast**.
-6. **Zone 5 — Skylight Atrium Courtyard (`3.0 m²`, North-Center `x: -1.05..1.15, z: -5.0..-3.15`)**:
-   - Glass curtain walls + interactive **Sliding Glass Door** (`x = -1.05, z = -4.05`), open timber pergola louver skylight overhead.
+6. **Zone 5 — Skylight Atrium Courtyard (`3.0 m²`, North-Center `x: -0.75..1.15, z: -5.0..-3.20`)**:
+   - Glass curtain walls + wide interactive **Sliding Glass Door** (`x = -0.75, z = -4.05`, `1.08m` clear), open timber pergola louver skylight overhead.
    - Instanced river pebbles, multi-branch terracotta **Olive Tree**, 3 animated fluttering **Butterflies**, and an interactive **3-Tier Stone Water Fountain** with splash particles.
-7. **Zone 6 — Guest Powder Room & WC (`3.0 m²`, Center `x: -2.05..1.15, z: -1.85..-0.65`)**:
-   - Outer hinged door into tiled vanity anteroom with interactive **Backlit Halo Mirror & Vessel Sink**.
+7. **Zone 6 — Guest Powder Room & WC (`3.0 m²`, Center `x: -1.45..1.15, z: -1.85..-0.65`)**:
+   - Outer hinged door (`0.86m` clear) off the wide `1.30m` central hallway into a tiled vanity anteroom with interactive **Backlit Halo Mirror & Vessel Sink**.
    - Inner hinged stall door into WC containing **both a Western Pedestal Toilet (interactive lid + flush) AND a traditional Persian Squat Toilet**.
-8. **Zone 7 — Guest Bedroom (`11.0 m²`, North-West `x: -5.0..-2.15, z: -5.0..-1.85`)**:
-   - Hinged oak door, North garden window, sand Persian rug, tufted queen bed with headboard, throw blanket & pillows, two nightstands with toggleable **Bedside Reading Lamps**, and an interactive **2-Door Oak Wardrobe** that swings open to reveal an interior hanging rail.
-9. **Zone 8 — Full Bathroom (`2.6 m²`, Center-North `x: -1.05..1.15, z: -3.15..-1.85`)**:
-   - Hinged door, floating vanity with backlit mirror, and a **Glass-Enclosed Rain Shower** with chrome showerhead that toggles falling water droplet particles.
+8. **Zone 7 — Guest Bedroom (`11.0 m²`, North-West `x: -5.0..-2.05, z: -5.0..-1.85`)**:
+   - Wide unobstructed hinged oak door (`x = -3.02..-2.08`, `0.90m` leaf) opening straight off the `1.63m` wide Living-to-Corridor throat with zero blocking screens or furniture.
+   - North garden window, sand Persian rug, tufted queen bed tucked West with headboard, throw blanket & pillows, two nightstands with toggleable **Bedside Reading Lamps**, and an interactive **2-Door Oak Wardrobe** clear of the doorway.
+9. **Zone 8 — Full Bathroom (`2.6 m²`, Center-North `x: -0.75..1.15, z: -3.20..-1.85`)**:
+   - Wide hinged door (`0.90m` leaf), floating vanity with backlit mirror, and a **Glass-Enclosed Rain Shower** with chrome showerhead that toggles falling water droplet particles.
 10. **Exterior Courtyard Garden & Pool Patio**:
-    - Extended lawn (`46×46m`), stone entry path, south-east tiled pool deck with **animated Swimming Pool** & bobbing beach ball, two poolside loungers, interactive **Charcoal BBQ Grill** (glowing embers + smoke), garden path lanterns, and 12 instanced cypress trees framing the horizon.
+    - Extended lawn (`140×140m`) fading smoothly into horizon fog, stone entry path, south-east tiled pool deck with **animated Swimming Pool** & bobbing beach ball, two poolside loungers, interactive **Charcoal BBQ Grill** (glowing embers + smoke), garden path lanterns, and 16 multi-tiered instanced cypress trees framing the horizon.
 
 ### 3. Game Loop, Controls & Mobile-First HUD
 - **State Machine** (`document.body.dataset.state` = `'title' | 'playing' | 'paused' | 'gameover'`):
-  - **Title Screen**: Live 3D orbital flyover around the villa + bespoke architectural `<svg>` crest + **"Enter Villa"** (`data-start="true"`). Supports `?autostart=1` and `Enter`/`Space` to start.
-  - **10 Collectible Golden Keys** (`1` per zone + mezzanine + garden pool) with floating spin animation, proximity auto-pickup, particle bursts, and a **Victory Celebration Modal** when all 10 are found.
+  - **Title Screen**: Live 3D orbital flyover around the single-story villa + bespoke architectural `<svg>` crest + **"Enter Villa"** (`data-start="true"`). Supports `?autostart=1` and `Enter`/`Space` to start.
+  - **10 Collectible Golden Keys** (`1` in each of the 9 ground-floor plan zones + `1` by the garden pool) with floating spin animation, proximity auto-pickup, particle bursts, and a **Victory Celebration Modal** when all 10 are found.
   - **8 Interactive Villa Secrets** tracked in a checklist inside the Atmosphere drawer.
 - **Mobile Touch Ergonomics**:
-  - Bottom-left **Virtual Analog Joystick** (`108×108px` thumb zone) + right-side **Drag-to-Look** + **Direct Tap-to-Interact** raycasting on any 3D object + contextual bottom-right **Interact** & **Jump** buttons (`>= 44×44px` hitboxes).
+  - Bottom-left **Virtual Analog Joystick** (`108×108px` thumb zone) + right-side **Drag-to-Look** + **Direct Tap-to-Interact** raycasting on any 3D object + centered **Interact** CTA above bottom controls + **Jump** & **Audio** buttons (`>= 44×44px` hitboxes).
   - Desktop support: `WASD`/Arrow keys, mouse drag-to-look, `E` to interact, `Space` to jump, `Esc`/`P` to pause.
   - **Camera Toggle**: Switch seamlessly between **First-Person Walk Mode** and **Dollhouse 3D Orbit Mode** (which automatically hides the roof for an architectural cutaway view).
-  - **Interactive 2D Blueprint Teleport Map**: Visual 10×10m floorplan overlay showing visited rooms, uncollected key indicators, and 1-tap room teleportation.
+  - **Interactive 2D Blueprint Teleport Map**: Visual 10×10m single-floor plan overlay showing visited rooms, uncollected key indicators, and 1-tap room teleportation.
   - **Atmosphere & Finishes Drawer**: Live-switch **Sun/Time** (*Morning*, *Golden*, *Twilight*, *Night*), **Floor Finish** (*Oak Parquet*, *Carrara Marble*, *Terrazzo*), **Wall Tone** (*Limestone*, *Sage*, *Slate*), and **Roof Cutaway** (*Auto*, *Full*, *Cutaway*).
   - Strict HUD rules: no `backdrop-filter` over the WebGL canvas, no static pill badges, no pulsating dots, and keep >= 85% of the viewport clear.
 
@@ -73,4 +74,4 @@ Map every zone accurately to the attached floor plan (`WALL_HEIGHT = 3.25m`, `ME
 - Include `.github/workflows/deploy.yml` using `actions/checkout@v4`, `actions/setup-node@v4` (Node 22 without `cache: "npm"` so repositories without `package-lock.json` never fail), `actions/cache@v4` for `~/.npm`, `actions/configure-pages@v5`, conditional `[ -f package-lock.json ] && npm ci || npm install --no-audit --no-fund`, `STATIC_EXPORT=true PAGES_BASE_PATH="${{ steps.pages.outputs.base_path }}" npm run build`, `touch out/.nojekyll`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4` so enabling GitHub Pages requires only selecting **Source: GitHub Actions**.
 
 ### 5. Unit Tests & Verification
-- Decouple room bounds, spawn clearance checks, curved staircase elevation, AABB collision + door toggling, and discovery scoring into pure TypeScript (`lib/villa/floorPlan.ts`) with `node:test` unit tests (`lib/villa/floorPlan.test.ts`) verifying every room spawn is collision-free.
+- Decouple room bounds, spawn clearance checks, single-story floor elevation, non-walkable staircase collider, AABB collision + door toggling, unobstructed bedroom-door walkability, and discovery scoring into pure TypeScript (`lib/villa/floorPlan.ts`) with `node:test` unit tests (`lib/villa/floorPlan.test.ts`).

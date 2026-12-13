@@ -79,7 +79,7 @@ export default function VillaHUD({
             <span className="mx-2 text-white/30" aria-hidden="true">
               ·
             </span>
-            <span className="text-xs text-[#d6cec0]">10×10m Duplex Plan</span>
+            <span className="text-xs text-[#d6cec0]">10×10m Ground Floor Plan</span>
           </div>
         </div>
 
@@ -115,7 +115,7 @@ export default function VillaHUD({
                 Villa Khane 3D
               </h1>
               <p className="text-xs text-[#c7bfb1] mt-1">
-                8 Rooms · Curved Duplex Loft · Sunlit Atrium
+                Single-Story Villa · 8 Plan Zones · Sunlit Atrium
               </p>
             </div>
           </div>

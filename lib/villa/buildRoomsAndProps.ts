@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GOLDEN_KEYS, MEZZANINE_Y, type RoomId } from './floorPlan';
+import { GOLDEN_KEYS, type RoomId } from './floorPlan';
 import type { VillaMaterialLibrary } from './materials';
 import type { InteractableItem } from './types';
 import { drawTVChannel } from './textures';
@@ -151,8 +151,8 @@ export function buildRoomsAndProps(
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.rotation.y = rotY;
-    const width = seats === 3 ? 1.85 : 0.72;
-    const depth = 0.74;
+    const width = seats === 3 ? 1.65 : 0.6;
+    const depth = 0.64;
 
     // 4 tapered walnut legs
     const legGeo = new THREE.CylinderGeometry(0.028, 0.018, 0.14, 8);
@@ -229,23 +229,23 @@ export function buildRoomsAndProps(
     },
   });
 
-  // --- ZONE 3: MAIN LIVING HALL (exact plan furniture cluster) ---
-  makeMesh(propsGroup, new THREE.BoxGeometry(3.2, 0.025, 4.1), mats.rugCrimson, -1.3, 0.015, 2.1, false, true);
-  createSofa(-2.6, 2.1, Math.PI / 2, mats.sofaFabricWarm, 0x991b1b, 3);
-  createSofa(0.0, 2.1, -Math.PI / 2, mats.sofaFabricWarm, 0xb45309, 3);
-  createSofa(-1.62, 0.55, 0, mats.sofaFabricWarm, 0x0f766e, 1);
-  createSofa(-0.92, 0.55, 0, mats.sofaFabricWarm, 0x0f766e, 1);
-  createSofa(-1.62, 3.65, Math.PI, mats.sofaFabricWarm, 0x991b1b, 1);
-  createSofa(-0.92, 3.65, Math.PI, mats.sofaFabricWarm, 0x991b1b, 1);
+  // --- ZONE 3: MAIN LIVING HALL (widened lanes around plan furniture cluster) ---
+  makeMesh(propsGroup, new THREE.BoxGeometry(2.75, 0.025, 3.85), mats.rugCrimson, -1.05, 0.015, 2.1, false, true);
+  createSofa(-2.04, 2.1, Math.PI / 2, mats.sofaFabricWarm, 0x991b1b, 3);
+  createSofa(-0.06, 2.1, -Math.PI / 2, mats.sofaFabricWarm, 0xb45309, 3);
+  createSofa(-1.39, 0.72, 0, mats.sofaFabricWarm, 0x0f766e, 1);
+  createSofa(-0.71, 0.72, 0, mats.sofaFabricWarm, 0x0f766e, 1);
+  createSofa(-1.39, 3.48, Math.PI, mats.sofaFabricWarm, 0x991b1b, 1);
+  createSofa(-0.71, 3.48, Math.PI, mats.sofaFabricWarm, 0x991b1b, 1);
 
   // Walnut Coffee Table + Persian Tea Set + Interactive Backgammon Dice
   const livingTable = new THREE.Group();
-  livingTable.position.set(-1.3, 0, 2.1);
-  makeMesh(livingTable, new THREE.BoxGeometry(0.84, 0.055, 1.05), mats.darkWalnut, 0, 0.42, 0, true, true);
-  makeMesh(livingTable, new THREE.BoxGeometry(0.74, 0.39, 0.04), mats.darkSteel, 0, 0.2, -0.42);
-  makeMesh(livingTable, new THREE.BoxGeometry(0.74, 0.39, 0.04), mats.darkSteel, 0, 0.2, 0.42);
+  livingTable.position.set(-1.05, 0, 2.1);
+  makeMesh(livingTable, new THREE.BoxGeometry(0.72, 0.055, 0.94), mats.darkWalnut, 0, 0.42, 0, true, true);
+  makeMesh(livingTable, new THREE.BoxGeometry(0.64, 0.39, 0.04), mats.darkSteel, 0, 0.2, -0.38);
+  makeMesh(livingTable, new THREE.BoxGeometry(0.64, 0.39, 0.04), mats.darkSteel, 0, 0.2, 0.38);
   // Brass tea tray + samovar teapot + 2 saffron tea cups
-  makeMesh(livingTable, new THREE.CylinderGeometry(0.19, 0.17, 0.02, 20), mats.brassMetal, 0, 0.46, -0.25);
+  makeMesh(livingTable, new THREE.CylinderGeometry(0.18, 0.16, 0.02, 20), mats.brassMetal, 0, 0.46, -0.22);
   makeMesh(livingTable, new THREE.LatheGeometry([
     new THREE.Vector2(0.01, 0),
     new THREE.Vector2(0.06, 0.02),
@@ -253,17 +253,17 @@ export function buildRoomsAndProps(
     new THREE.Vector2(0.035, 0.16),
     new THREE.Vector2(0.045, 0.19),
     new THREE.Vector2(0.01, 0.21),
-  ], 16), mats.brassMetal, -0.04, 0.47, -0.26);
+  ], 16), mats.brassMetal, -0.04, 0.47, -0.23);
   const teaGlassMat = track(new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0x78350f, emissiveIntensity: 0.25, roughness: 0.15 }));
-  makeMesh(livingTable, new THREE.CylinderGeometry(0.028, 0.022, 0.06, 12), teaGlassMat, 0.08, 0.5, -0.2);
-  makeMesh(livingTable, new THREE.CylinderGeometry(0.028, 0.022, 0.06, 12), teaGlassMat, 0.07, 0.5, -0.32);
+  makeMesh(livingTable, new THREE.CylinderGeometry(0.028, 0.022, 0.06, 12), teaGlassMat, 0.08, 0.5, -0.18);
+  makeMesh(livingTable, new THREE.CylinderGeometry(0.028, 0.022, 0.06, 12), teaGlassMat, 0.07, 0.5, -0.29);
 
   // Backgammon ("Takhte Nard") Board & Interactive Dice
-  const boardMesh = makeMesh(livingTable, new THREE.BoxGeometry(0.46, 0.035, 0.36), mats.oakWood, 0, 0.465, 0.22);
-  makeMesh(livingTable, new THREE.BoxGeometry(0.4, 0.04, 0.3), mats.bedThrow, 0, 0.468, 0.22);
+  const boardMesh = makeMesh(livingTable, new THREE.BoxGeometry(0.44, 0.035, 0.34), mats.oakWood, 0, 0.465, 0.2);
+  makeMesh(livingTable, new THREE.BoxGeometry(0.38, 0.04, 0.28), mats.bedThrow, 0, 0.468, 0.2);
   const diceGeo = new THREE.BoxGeometry(0.042, 0.042, 0.042);
-  const die1 = makeMesh(livingTable, diceGeo, mats.ceramicWhite, -0.06, 0.51, 0.2);
-  const die2 = makeMesh(livingTable, diceGeo, mats.ceramicWhite, 0.06, 0.51, 0.24);
+  const die1 = makeMesh(livingTable, diceGeo, mats.ceramicWhite, -0.06, 0.51, 0.18);
+  const die2 = makeMesh(livingTable, diceGeo, mats.ceramicWhite, 0.06, 0.51, 0.22);
   propsGroup.add(livingTable);
 
   let diceBounceTimer = 0;
@@ -274,8 +274,8 @@ export function buildRoomsAndProps(
     roomId: 'living',
     secretId: 'dice_roll',
     mesh: boardMesh,
-    worldPos: new THREE.Vector3(-1.3, 0.48, 2.32),
-    radius: 2.0,
+    worldPos: new THREE.Vector3(-1.05, 0.48, 2.3),
+    radius: 2.1,
     onInteract: () => {
       villaAudio.playDiceRoll();
       diceBounceTimer = 0.55;
@@ -288,22 +288,19 @@ export function buildRoomsAndProps(
     },
   });
 
-  // Interactive Vinyl Turntable Console (South-West of Living Hall)
+  // Interactive Vinyl Turntable Console (South-West of Living Hall, flush with south glass)
   const vinylGroup = new THREE.Group();
-  vinylGroup.position.set(-2.75, 0, 4.35);
-  makeMesh(vinylGroup, new THREE.BoxGeometry(0.9, 0.58, 0.42), mats.darkWalnut, 0, 0.34, 0, true, true);
-  makeMesh(vinylGroup, new THREE.BoxGeometry(0.84, 0.08, 0.04), mats.darkSteel, 0, 0.04, 0.16);
-  makeMesh(vinylGroup, new THREE.BoxGeometry(0.84, 0.08, 0.04), mats.darkSteel, 0, 0.04, -0.16);
-  // Turntable plinth + platter + spinning black vinyl LP
-  const ttBase = makeMesh(vinylGroup, new THREE.BoxGeometry(0.42, 0.05, 0.34), mats.oakWood, -0.15, 0.655, 0);
+  vinylGroup.position.set(-2.65, 0, 4.62);
+  makeMesh(vinylGroup, new THREE.BoxGeometry(0.82, 0.58, 0.36), mats.darkWalnut, 0, 0.34, 0, true, true);
+  makeMesh(vinylGroup, new THREE.BoxGeometry(0.76, 0.08, 0.04), mats.darkSteel, 0, 0.04, 0.14);
+  makeMesh(vinylGroup, new THREE.BoxGeometry(0.76, 0.08, 0.04), mats.darkSteel, 0, 0.04, -0.14);
+  const ttBase = makeMesh(vinylGroup, new THREE.BoxGeometry(0.4, 0.05, 0.32), mats.oakWood, -0.14, 0.655, 0);
   const vinylMat = track(new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.25, metalness: 0.2 }));
-  const vinylDisc = makeMesh(vinylGroup, new THREE.CylinderGeometry(0.14, 0.14, 0.012, 24), vinylMat, -0.15, 0.688, 0);
-  makeMesh(vinylDisc, new THREE.CylinderGeometry(0.045, 0.045, 0.015, 16), mats.bedThrow, 0, 0.002, 0);
-  // Tonearm
-  const toneArm = makeMesh(vinylGroup, new THREE.BoxGeometry(0.015, 0.015, 0.15), mats.brassMetal, 0.02, 0.71, -0.05);
-  // Vintage bookshelf speaker
-  makeMesh(vinylGroup, new THREE.BoxGeometry(0.22, 0.34, 0.22), mats.darkSteel, 0.26, 0.8, 0, true, true);
-  makeMesh(vinylGroup, new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), mats.brassMetal, 0.26, 0.75, 0.11).rotation.x = Math.PI / 2;
+  const vinylDisc = makeMesh(vinylGroup, new THREE.CylinderGeometry(0.13, 0.13, 0.012, 24), vinylMat, -0.14, 0.688, 0);
+  makeMesh(vinylDisc, new THREE.CylinderGeometry(0.042, 0.042, 0.015, 16), mats.bedThrow, 0, 0.002, 0);
+  const toneArm = makeMesh(vinylGroup, new THREE.BoxGeometry(0.015, 0.015, 0.14), mats.brassMetal, 0.02, 0.71, -0.04);
+  makeMesh(vinylGroup, new THREE.BoxGeometry(0.2, 0.32, 0.2), mats.darkSteel, 0.24, 0.79, 0, true, true);
+  makeMesh(vinylGroup, new THREE.CylinderGeometry(0.065, 0.065, 0.02, 16), mats.brassMetal, 0.24, 0.74, 0.1).rotation.x = Math.PI / 2;
   propsGroup.add(vinylGroup);
 
   let vinylPlaying = false;
@@ -314,14 +311,14 @@ export function buildRoomsAndProps(
     roomId: 'living',
     secretId: 'vinyl_play',
     mesh: ttBase,
-    worldPos: new THREE.Vector3(-2.75, 0.7, 4.35),
-    radius: 2.0,
+    worldPos: new THREE.Vector3(-2.65, 0.7, 4.62),
+    radius: 2.1,
     onInteract: () => {
       vinylPlaying = villaAudio.toggleVinyl();
       toneArm.rotation.y = vinylPlaying ? 0.35 : 0;
       if (vinylPlaying) {
         onSecretTriggered('vinyl_play');
-        spawnBurst(-2.75, 0.9, 4.35, 0xf59e0b, 8);
+        spawnBurst(-2.65, 0.9, 4.62, 0xf59e0b, 8);
       }
       return vinylPlaying ? 'Spinning chill Persian-jazz vinyl LP.' : 'Turntable paused.';
     },
@@ -329,8 +326,8 @@ export function buildRoomsAndProps(
 
   // Living Room Arc Floor Lamp (Toggleable warm light!)
   const livingLampGroup = new THREE.Group();
-  livingLampGroup.position.set(-2.75, 0, 0.35);
-  makeMesh(livingLampGroup, new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16), mats.brassMetal, 0, 0.02, 0);
+  livingLampGroup.position.set(-2.72, 0, 0.42);
+  makeMesh(livingLampGroup, new THREE.CylinderGeometry(0.16, 0.18, 0.04, 16), mats.brassMetal, 0, 0.02, 0);
   makeMesh(livingLampGroup, new THREE.CylinderGeometry(0.02, 0.02, 1.9, 10), mats.brassMetal, 0, 0.95, 0);
   const lampShadeMat = track(new THREE.MeshStandardMaterial({ color: 0xfbf4e4, emissive: 0xffb347, emissiveIntensity: 0.7, roughness: 0.6 }));
   const livingShade = makeMesh(livingLampGroup, new THREE.CylinderGeometry(0.16, 0.24, 0.26, 18), lampShadeMat, 0.28, 1.85, 0);
@@ -344,7 +341,7 @@ export function buildRoomsAndProps(
     actionVerb: 'Toggle Light',
     roomId: 'living',
     mesh: livingShade,
-    worldPos: new THREE.Vector3(-2.5, 1.8, 0.35),
+    worldPos: new THREE.Vector3(-2.5, 1.8, 0.42),
     radius: 2.1,
     onInteract: () => {
       livingLampOn = !livingLampOn;
@@ -465,21 +462,21 @@ export function buildRoomsAndProps(
   crownInst.computeBoundingSphere();
   crownInst.castShadow = true;
   propsGroup.add(trunkInst, crownInst);
-  makeMesh(propsGroup, new THREE.BoxGeometry(3.0, 0.025, 4.1), mats.rugTeal, 3.05, 0.015, 2.1, false, true);
-  createSofa(1.52, 2.1, Math.PI / 2, mats.sofaFabricTeal, 0xd9a441, 3);
-  createSofa(2.72, 0.55, 0, mats.sofaFabricTeal, 0xf3e8d2, 1);
-  createSofa(3.48, 0.55, 0, mats.sofaFabricTeal, 0xf3e8d2, 1);
-  createSofa(2.72, 3.65, Math.PI, mats.sofaFabricTeal, 0xd9a441, 1);
-  createSofa(3.48, 3.65, Math.PI, mats.sofaFabricTeal, 0xd9a441, 1);
+  makeMesh(propsGroup, new THREE.BoxGeometry(2.75, 0.025, 3.85), mats.rugTeal, 3.1, 0.015, 2.1, false, true);
+  createSofa(1.68, 2.1, Math.PI / 2, mats.sofaFabricTeal, 0xd9a441, 3);
+  createSofa(2.74, 0.72, 0, mats.sofaFabricTeal, 0xf3e8d2, 1);
+  createSofa(3.46, 0.72, 0, mats.sofaFabricTeal, 0xf3e8d2, 1);
+  createSofa(2.74, 3.48, Math.PI, mats.sofaFabricTeal, 0xd9a441, 1);
+  createSofa(3.46, 3.48, Math.PI, mats.sofaFabricTeal, 0xd9a441, 1);
 
   // Marble formal coffee table
   const formalTable = new THREE.Group();
   formalTable.position.set(3.1, 0, 2.1);
-  makeMesh(formalTable, new THREE.BoxGeometry(0.82, 0.05, 1.02), mats.counterMarble, 0, 0.4, 0, true, true);
-  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, -0.32, 0.19, -0.4);
-  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, 0.32, 0.19, -0.4);
-  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, -0.32, 0.19, 0.4);
-  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, 0.32, 0.19, 0.4);
+  makeMesh(formalTable, new THREE.BoxGeometry(0.7, 0.05, 0.92), mats.counterMarble, 0, 0.4, 0, true, true);
+  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, -0.26, 0.19, -0.36);
+  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, 0.26, 0.19, -0.36);
+  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, -0.26, 0.19, 0.36);
+  makeMesh(formalTable, new THREE.CylinderGeometry(0.025, 0.025, 0.38, 8), mats.brassMetal, 0.26, 0.19, 0.36);
   makeMesh(formalTable, new THREE.CylinderGeometry(0.14, 0.09, 0.06, 16), mats.brassMetal, 0, 0.45, 0);
   propsGroup.add(formalTable);
 
@@ -679,19 +676,17 @@ export function buildRoomsAndProps(
     },
   });
 
-  // Peninsula Breakfast Bar + 3 Stools + Dining Table + 3 Chairs (exact plan match!)
-  makeMesh(propsGroup, new THREE.BoxGeometry(2.8, 0.88, 0.62), mats.oakWood, 3.4, 0.44, -1.65, true, true);
-  makeMesh(propsGroup, new THREE.BoxGeometry(2.88, 0.05, 0.72), mats.counterMarble, 3.4, 0.9, -1.65, true, true);
-  // 3 bar stools on kitchen North side (z = -2.2)
-  for (const sx of [2.5, 3.35, 4.2]) {
-    makeMesh(propsGroup, new THREE.CylinderGeometry(0.18, 0.16, 0.05, 16), mats.sofaFabricTeal, sx, 0.66, -2.2, true, true);
-    makeMesh(propsGroup, new THREE.CylinderGeometry(0.025, 0.04, 0.64, 10), mats.darkSteel, sx, 0.32, -2.2);
+  // Peninsula Breakfast Bar + 3 Stools + Dining Table + 3 Chairs (1.13m wide entry on West!)
+  makeMesh(propsGroup, new THREE.BoxGeometry(2.5, 0.88, 0.62), mats.oakWood, 3.6, 0.44, -1.65, true, true);
+  makeMesh(propsGroup, new THREE.BoxGeometry(2.56, 0.05, 0.72), mats.counterMarble, 3.6, 0.9, -1.65, true, true);
+  for (const sx of [2.78, 3.6, 4.42]) {
+    makeMesh(propsGroup, new THREE.CylinderGeometry(0.18, 0.16, 0.05, 16), mats.sofaFabricTeal, sx, 0.66, -2.18, true, true);
+    makeMesh(propsGroup, new THREE.CylinderGeometry(0.025, 0.04, 0.64, 10), mats.darkSteel, sx, 0.32, -2.18);
   }
-  // Dining table & 3 chairs attached on South edge (z = -1.15)
-  const diningTableTop = makeMesh(propsGroup, new THREE.BoxGeometry(2.4, 0.05, 0.68), mats.darkWalnut, 3.55, 0.74, -1.15, true, true);
-  makeMesh(propsGroup, new THREE.BoxGeometry(0.06, 0.72, 0.6), mats.darkSteel, 2.45, 0.36, -1.15);
+  const diningTableTop = makeMesh(propsGroup, new THREE.BoxGeometry(2.25, 0.05, 0.68), mats.darkWalnut, 3.6, 0.74, -1.15, true, true);
+  makeMesh(propsGroup, new THREE.BoxGeometry(0.06, 0.72, 0.6), mats.darkSteel, 2.55, 0.36, -1.15);
   makeMesh(propsGroup, new THREE.BoxGeometry(0.06, 0.72, 0.6), mats.darkSteel, 4.65, 0.36, -1.15);
-  for (const cx of [2.85, 3.55, 4.25]) {
+  for (const cx of [2.95, 3.6, 4.25]) {
     makeMesh(propsGroup, new THREE.BoxGeometry(0.4, 0.05, 0.4), mats.sofaFabricWarm, cx, 0.45, -0.78, true, true);
     makeMesh(propsGroup, new THREE.BoxGeometry(0.4, 0.42, 0.05), mats.oakWood, cx, 0.68, -0.6);
     makeMesh(propsGroup, new THREE.BoxGeometry(0.04, 0.44, 0.36), mats.darkSteel, cx - 0.17, 0.22, -0.78);
@@ -699,11 +694,11 @@ export function buildRoomsAndProps(
   }
   // Feast dinnerware group (toggleable!)
   const feastGroup = new THREE.Group();
-  for (const px of [2.85, 3.55, 4.25]) {
+  for (const px of [2.95, 3.6, 4.25]) {
     makeMesh(feastGroup, new THREE.CylinderGeometry(0.14, 0.11, 0.02, 16), mats.ceramicWhite, px, 0.775, -1.08);
     makeMesh(feastGroup, new THREE.CylinderGeometry(0.035, 0.025, 0.1, 10), mats.glassClear, px + 0.16, 0.815, -1.18);
   }
-  makeMesh(feastGroup, new THREE.CylinderGeometry(0.18, 0.14, 0.08, 16), mats.brassMetal, 3.55, 0.8, -1.25);
+  makeMesh(feastGroup, new THREE.CylinderGeometry(0.18, 0.14, 0.08, 16), mats.brassMetal, 3.6, 0.8, -1.25);
   feastGroup.visible = false;
   propsGroup.add(feastGroup);
 
@@ -713,7 +708,7 @@ export function buildRoomsAndProps(
     actionVerb: 'Set / Clear Table',
     roomId: 'kitchen',
     mesh: diningTableTop,
-    worldPos: new THREE.Vector3(3.55, 0.76, -1.15),
+    worldPos: new THREE.Vector3(3.6, 0.76, -1.15),
     radius: 2.2,
     onInteract: () => {
       feastGroup.visible = !feastGroup.visible;
@@ -723,12 +718,11 @@ export function buildRoomsAndProps(
   });
 
   // --- ZONE 5: SUNLIT SKYLIGHT ATRIUM (Olive tree, Pebbles, Fountain, Butterflies) ---
-  // Instanced river pebbles
   const pebbleGeo = track(new THREE.DodecahedronGeometry(0.055, 0));
   const pebbleInst = new THREE.InstancedMesh(pebbleGeo, mats.roofConcrete, 36);
   for (let i = 0; i < 36; i++) {
-    const px = -0.9 + ((i * 37) % 19) * 0.1;
-    const pz = -4.85 + ((i * 53) % 15) * 0.11;
+    const px = -0.6 + ((i * 37) % 16) * 0.1;
+    const pz = -4.85 + ((i * 53) % 14) * 0.11;
     _dummy.position.set(px, 0.035, pz);
     _dummy.rotation.set(i * 0.4, i * 0.9, 0);
     _dummy.scale.set(1.1, 0.55, 0.9);
@@ -742,8 +736,8 @@ export function buildRoomsAndProps(
 
   // Indoor Olive Tree (8-part composite Group)
   const treeGroup = new THREE.Group();
-  treeGroup.position.set(-0.15, 0, -4.45);
-  makeMesh(treeGroup, new THREE.CylinderGeometry(0.3, 0.24, 0.42, 16), mats.terracotta, 0, 0.21, 0, true, true);
+  treeGroup.position.set(-0.02, 0, -4.48);
+  makeMesh(treeGroup, new THREE.CylinderGeometry(0.28, 0.22, 0.42, 16), mats.terracotta, 0, 0.21, 0, true, true);
   makeMesh(treeGroup, new THREE.CylinderGeometry(0.06, 0.1, 1.35, 10), mats.darkWalnut, 0, 0.95, 0, true, false);
   makeMesh(treeGroup, new THREE.CylinderGeometry(0.035, 0.05, 0.65, 8), mats.darkWalnut, 0.18, 1.65, 0.08).rotation.z = -0.5;
   makeMesh(treeGroup, new THREE.CylinderGeometry(0.035, 0.05, 0.65, 8), mats.darkWalnut, -0.18, 1.65, -0.06).rotation.z = 0.48;
@@ -757,13 +751,13 @@ export function buildRoomsAndProps(
   }
   propsGroup.add(treeGroup);
 
-  // Interactive 3-Tier Stone Water Fountain (x = 0.6, z = -4.4)
+  // Interactive 3-Tier Stone Water Fountain (x = 0.66, z = -4.42)
   const fountainGroup = new THREE.Group();
-  fountainGroup.position.set(0.6, 0, -4.4);
-  const fBasin = makeMesh(fountainGroup, new THREE.CylinderGeometry(0.36, 0.3, 0.34, 18), mats.patioStone, 0, 0.17, 0, true, true);
+  fountainGroup.position.set(0.66, 0, -4.42);
+  const fBasin = makeMesh(fountainGroup, new THREE.CylinderGeometry(0.34, 0.28, 0.34, 18), mats.patioStone, 0, 0.17, 0, true, true);
   makeMesh(fountainGroup, new THREE.CylinderGeometry(0.07, 0.09, 0.42, 12), mats.patioStone, 0, 0.46, 0);
   makeMesh(fountainGroup, new THREE.CylinderGeometry(0.2, 0.12, 0.1, 16), mats.patioStone, 0, 0.68, 0);
-  const fWaterPool = makeMesh(fountainGroup, new THREE.CylinderGeometry(0.32, 0.32, 0.04, 16), mats.poolWater, 0, 0.33, 0);
+  const fWaterPool = makeMesh(fountainGroup, new THREE.CylinderGeometry(0.3, 0.3, 0.04, 16), mats.poolWater, 0, 0.33, 0);
   const fPlume = makeMesh(fountainGroup, new THREE.CylinderGeometry(0.025, 0.06, 0.28, 10), waterJetMat, 0, 0.85, 0);
   fPlume.visible = true;
   propsGroup.add(fountainGroup);
@@ -776,7 +770,7 @@ export function buildRoomsAndProps(
     roomId: 'atrium',
     secretId: 'atrium_fountain',
     mesh: fBasin,
-    worldPos: new THREE.Vector3(0.6, 0.5, -4.4),
+    worldPos: new THREE.Vector3(0.66, 0.5, -4.42),
     radius: 2.0,
     onInteract: () => {
       fountainOn = !fountainOn;
@@ -797,18 +791,18 @@ export function buildRoomsAndProps(
     const wR = makeMesh(bf, new THREE.PlaneGeometry(0.06, 0.08), butterflyMat, 0.03, 0, 0);
     wL.rotation.x = Math.PI / 2;
     wR.rotation.x = Math.PI / 2;
-    bf.position.set(0.05, 1.55 + i * 0.25, -4.1);
+    bf.position.set(0.2, 1.55 + i * 0.25, -4.1);
     propsGroup.add(bf);
     butterflies.push(bf);
   }
 
   // --- ZONE 6: GUEST POWDER ROOM & WC ---
-  // Vanity Anteroom (North wall z = -1.68, x = -1.3)
-  makeMesh(propsGroup, new THREE.BoxGeometry(0.92, 0.14, 0.4), mats.oakWood, -1.32, 0.76, -1.65, true, true);
-  const wcSink = makeMesh(propsGroup, new THREE.CylinderGeometry(0.18, 0.14, 0.12, 16), mats.ceramicWhite, -1.32, 0.88, -1.65);
-  const wcFaucet = makeMesh(propsGroup, new THREE.CylinderGeometry(0.015, 0.015, 0.16, 8), mats.chromeMetal, -1.32, 0.92, -1.78);
+  // Vanity Anteroom (South wall z = -0.88, x = -0.82, clear entry!)
+  makeMesh(propsGroup, new THREE.BoxGeometry(0.84, 0.14, 0.36), mats.oakWood, -0.82, 0.76, -0.88, true, true);
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.17, 0.13, 0.12, 16), mats.ceramicWhite, -0.82, 0.88, -0.88);
+  const wcFaucet = makeMesh(propsGroup, new THREE.CylinderGeometry(0.015, 0.015, 0.16, 8), mats.chromeMetal, -0.82, 0.92, -0.76);
   const wcMirrorMat = track(new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.85, roughness: 0.08, emissive: 0xfef3c7, emissiveIntensity: 0.35 }));
-  makeMesh(propsGroup, new THREE.CylinderGeometry(0.3, 0.3, 0.025, 20), wcMirrorMat, -1.32, 1.48, -1.77).rotation.x = Math.PI / 2;
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.28, 0.28, 0.025, 20), wcMirrorMat, -0.82, 1.48, -0.76).rotation.x = Math.PI / 2;
 
   let wcHaloOn = true;
   interactables.push({
@@ -817,8 +811,8 @@ export function buildRoomsAndProps(
     actionVerb: 'Toggle Halo & Tap',
     roomId: 'wc',
     mesh: wcFaucet,
-    worldPos: new THREE.Vector3(-1.32, 1.1, -1.65),
-    radius: 1.8,
+    worldPos: new THREE.Vector3(-0.82, 1.1, -0.88),
+    radius: 1.9,
     onInteract: () => {
       wcHaloOn = !wcHaloOn;
       wcMirrorMat.emissiveIntensity = wcHaloOn ? 0.45 : 0.0;
@@ -827,16 +821,15 @@ export function buildRoomsAndProps(
     },
   });
 
-  // Inner WC: Both Western Pedestal Toilet AND Persian Squat Toilet (exact plan detail!)
+  // Inner WC: Both Western Pedestal Toilet AND Persian Squat Toilet
   const toiletGroup = new THREE.Group();
-  toiletGroup.position.set(0.65, 0, -1.5);
+  toiletGroup.position.set(0.72, 0, -1.5);
   makeMesh(toiletGroup, new THREE.CylinderGeometry(0.16, 0.12, 0.38, 14), mats.ceramicWhite, 0, 0.19, 0);
   makeMesh(toiletGroup, new THREE.BoxGeometry(0.32, 0.44, 0.16), mats.ceramicWhite, 0.24, 0.52, 0);
   const toiletLid = makeMesh(toiletGroup, new THREE.CylinderGeometry(0.17, 0.17, 0.03, 14), mats.ceramicWhite, 0, 0.4, 0);
   propsGroup.add(toiletGroup);
-  // Persian Squat Toilet plate (x = 0.65, z = -0.96)
-  makeMesh(propsGroup, new THREE.BoxGeometry(0.56, 0.03, 0.44), mats.ceramicWhite, 0.65, 0.02, -0.96);
-  makeMesh(propsGroup, new THREE.CylinderGeometry(0.08, 0.06, 0.04, 12), mats.darkSteel, 0.56, 0.03, -0.96);
+  makeMesh(propsGroup, new THREE.BoxGeometry(0.56, 0.03, 0.44), mats.ceramicWhite, 0.72, 0.02, -0.96);
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.08, 0.06, 0.04, 12), mats.darkSteel, 0.62, 0.03, -0.96);
 
   let toiletLidOpen = false;
   interactables.push({
@@ -845,8 +838,8 @@ export function buildRoomsAndProps(
     actionVerb: 'Flush',
     roomId: 'wc',
     mesh: toiletLid,
-    worldPos: new THREE.Vector3(0.65, 0.45, -1.5),
-    radius: 1.8,
+    worldPos: new THREE.Vector3(0.72, 0.45, -1.5),
+    radius: 1.9,
     onInteract: () => {
       toiletLidOpen = !toiletLidOpen;
       toiletLid.rotation.z = toiletLidOpen ? -1.35 : 0;
@@ -858,15 +851,15 @@ export function buildRoomsAndProps(
 
   // --- ZONE 8: FULL BATHROOM ---
   // Floating sink & mirror on South-West wall
-  makeMesh(propsGroup, new THREE.BoxGeometry(0.75, 0.14, 0.42), mats.oakWood, -0.55, 0.76, -2.12, true, true);
-  makeMesh(propsGroup, new THREE.CylinderGeometry(0.17, 0.14, 0.11, 16), mats.ceramicWhite, -0.55, 0.88, -2.12);
-  makeMesh(propsGroup, new THREE.CylinderGeometry(0.28, 0.28, 0.025, 20), wcMirrorMat, -0.55, 1.46, -1.94).rotation.x = Math.PI / 2;
+  makeMesh(propsGroup, new THREE.BoxGeometry(0.72, 0.14, 0.38), mats.oakWood, -0.22, 0.76, -2.1, true, true);
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.16, 0.13, 0.11, 16), mats.ceramicWhite, -0.22, 0.88, -2.1);
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.28, 0.28, 0.025, 20), wcMirrorMat, -0.22, 1.46, -1.94).rotation.x = Math.PI / 2;
 
-  // Glass-Enclosed Rain Shower (East side: x = 0.2..1.05, z = -3.05..-1.95)
-  makeMesh(propsGroup, new THREE.BoxGeometry(0.86, 0.04, 1.1), mats.patioStone, 0.62, 0.025, -2.5);
-  const showerGlass = makeMesh(propsGroup, new THREE.BoxGeometry(0.04, 2.1, 1.05), mats.glassClear, 0.18, 1.05, -2.5, false, false);
-  const showerHead = makeMesh(propsGroup, new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), mats.chromeMetal, 0.72, 2.22, -2.5);
-  makeMesh(propsGroup, new THREE.CylinderGeometry(0.015, 0.015, 0.35, 8), mats.chromeMetal, 0.88, 2.22, -2.5).rotation.z = Math.PI / 2;
+  // Glass-Enclosed Rain Shower (East side: x = 0.38..1.05, z = -3.1..-1.95)
+  makeMesh(propsGroup, new THREE.BoxGeometry(0.68, 0.04, 1.15), mats.patioStone, 0.72, 0.025, -2.52);
+  const showerGlass = makeMesh(propsGroup, new THREE.BoxGeometry(0.04, 2.1, 1.08), mats.glassClear, 0.36, 1.05, -2.52, false, false);
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), mats.chromeMetal, 0.76, 2.22, -2.52);
+  makeMesh(propsGroup, new THREE.CylinderGeometry(0.015, 0.015, 0.32, 8), mats.chromeMetal, 0.92, 2.22, -2.52).rotation.z = Math.PI / 2;
 
   let showerRunning = false;
   interactables.push({
@@ -876,7 +869,7 @@ export function buildRoomsAndProps(
     roomId: 'bathroom',
     secretId: 'shower_toggle',
     mesh: showerGlass,
-    worldPos: new THREE.Vector3(0.55, 1.2, -2.5),
+    worldPos: new THREE.Vector3(0.65, 1.2, -2.52),
     radius: 2.0,
     onInteract: () => {
       showerRunning = !showerRunning;
@@ -887,17 +880,16 @@ export function buildRoomsAndProps(
   });
 
   // --- ZONE 7: GUEST BEDROOM ---
-  makeMesh(propsGroup, new THREE.BoxGeometry(2.1, 0.025, 2.4), mats.rugSand, -3.55, 0.015, -3.7, false, true);
-  // Queen Bed against West wall
+  makeMesh(propsGroup, new THREE.BoxGeometry(2.1, 0.025, 2.4), mats.rugSand, -3.45, 0.015, -3.7, false, true);
+  // Queen Bed tucked against West wall
   const bedGroup = new THREE.Group();
-  bedGroup.position.set(-4.0, 0, -3.75);
-  makeMesh(bedGroup, new THREE.BoxGeometry(1.75, 0.24, 1.48), mats.oakWood, 0, 0.18, 0, true, true);
-  makeMesh(bedGroup, new THREE.BoxGeometry(0.12, 1.02, 1.56), mats.sofaFabricTeal, -0.84, 0.56, 0, true, true);
-  makeMesh(bedGroup, new THREE.BoxGeometry(1.66, 0.22, 1.4), mats.bedLinen, 0.03, 0.4, 0, true, true);
-  makeMesh(bedGroup, new THREE.BoxGeometry(0.95, 0.24, 1.42), mats.bedThrow, 0.38, 0.41, 0, true, true);
-  // Two pillows
-  makeMesh(bedGroup, new THREE.BoxGeometry(0.32, 0.12, 0.55), mats.bedLinen, -0.58, 0.56, -0.34);
-  makeMesh(bedGroup, new THREE.BoxGeometry(0.32, 0.12, 0.55), mats.bedLinen, -0.58, 0.56, 0.34);
+  bedGroup.position.set(-4.05, 0, -3.75);
+  makeMesh(bedGroup, new THREE.BoxGeometry(1.7, 0.24, 1.48), mats.oakWood, 0, 0.18, 0, true, true);
+  makeMesh(bedGroup, new THREE.BoxGeometry(0.12, 1.02, 1.56), mats.sofaFabricTeal, -0.82, 0.56, 0, true, true);
+  makeMesh(bedGroup, new THREE.BoxGeometry(1.62, 0.22, 1.4), mats.bedLinen, 0.03, 0.4, 0, true, true);
+  makeMesh(bedGroup, new THREE.BoxGeometry(0.92, 0.24, 1.42), mats.bedThrow, 0.36, 0.41, 0, true, true);
+  makeMesh(bedGroup, new THREE.BoxGeometry(0.32, 0.12, 0.55), mats.bedLinen, -0.56, 0.56, -0.34);
+  makeMesh(bedGroup, new THREE.BoxGeometry(0.32, 0.12, 0.55), mats.bedLinen, -0.56, 0.56, 0.34);
   propsGroup.add(bedGroup);
 
   // Two Nightstands + Interactive Bedside Lamps
@@ -929,18 +921,17 @@ export function buildRoomsAndProps(
     }
   }
 
-  // Interactive Built-in Bedroom Wardrobe (South wall x = -4.1, z = -2.14)
+  // Interactive Built-in Bedroom Wardrobe (South-West wall, completely clear of bedroom entrance!)
   const wardGroup = new THREE.Group();
-  wardGroup.position.set(-4.1, 0, -2.14);
-  makeMesh(wardGroup, new THREE.BoxGeometry(1.48, 2.2, 0.48), mats.oakWood, 0, 1.1, 0, true, true);
-  // Clothes rail inside
-  makeMesh(wardGroup, new THREE.CylinderGeometry(0.015, 0.015, 1.35, 8), mats.chromeMetal, 0, 1.65, 0).rotation.z = Math.PI / 2;
+  wardGroup.position.set(-4.12, 0, -2.14);
+  makeMesh(wardGroup, new THREE.BoxGeometry(1.44, 2.2, 0.46), mats.oakWood, 0, 1.1, 0, true, true);
+  makeMesh(wardGroup, new THREE.CylinderGeometry(0.015, 0.015, 1.32, 8), mats.chromeMetal, 0, 1.65, 0).rotation.z = Math.PI / 2;
   const wardDoorPivot = new THREE.Group();
-  wardDoorPivot.position.set(-0.72, 0, -0.25);
-  const wardDoor = makeMesh(wardDoorPivot, new THREE.BoxGeometry(0.72, 2.14, 0.04), mats.wallAccent, 0.36, 1.07, 0);
-  makeMesh(wardDoorPivot, new THREE.BoxGeometry(0.02, 0.25, 0.04), mats.brassMetal, 0.64, 1.08, -0.03);
+  wardDoorPivot.position.set(-0.7, 0, -0.24);
+  const wardDoor = makeMesh(wardDoorPivot, new THREE.BoxGeometry(0.7, 2.14, 0.04), mats.wallAccent, 0.35, 1.07, 0);
+  makeMesh(wardDoorPivot, new THREE.BoxGeometry(0.02, 0.25, 0.04), mats.brassMetal, 0.62, 1.08, -0.03);
   wardGroup.add(wardDoorPivot);
-  makeMesh(wardGroup, new THREE.BoxGeometry(0.72, 2.14, 0.04), mats.wallAccent, 0.36, 1.07, -0.25);
+  makeMesh(wardGroup, new THREE.BoxGeometry(0.7, 2.14, 0.04), mats.wallAccent, 0.35, 1.07, -0.24);
   propsGroup.add(wardGroup);
 
   let wardrobeOpen = false;
@@ -950,62 +941,12 @@ export function buildRoomsAndProps(
     actionVerb: 'Open / Close',
     roomId: 'bedroom',
     mesh: wardDoor,
-    worldPos: new THREE.Vector3(-4.1, 1.1, -2.4),
+    worldPos: new THREE.Vector3(-4.12, 1.1, -2.4),
     radius: 2.0,
     onInteract: () => {
       wardrobeOpen = !wardrobeOpen;
       villaAudio.playDoor(wardrobeOpen);
       return `Bedroom wardrobe ${wardrobeOpen ? 'opened' : 'closed'}`;
-    },
-  });
-
-  // --- UPPER MEZZANINE GALLERY LOFT (Bookshelf, Lounge Chair, Brass Telescope) ---
-  createSofa(-3.65, 0.15, Math.PI * 0.25, mats.sofaFabricWarm, 0xd9a441, 1).position.y = MEZZANINE_Y;
-  // Bookshelf with InstancedMesh colorful books
-  const shelfGroup = new THREE.Group();
-  shelfGroup.position.set(-4.65, MEZZANINE_Y, 0.85);
-  makeMesh(shelfGroup, new THREE.BoxGeometry(0.36, 1.85, 1.4), mats.darkWalnut, 0, 0.925, 0, true, true);
-  const bookGeo = track(new THREE.BoxGeometry(0.18, 0.24, 0.045));
-  const bookMat = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }));
-  const bookInst = new THREE.InstancedMesh(bookGeo, bookMat, 24);
-  const bookPalette = [0x991b1b, 0x0f766e, 0x1e3a8a, 0xd97706, 0x57534e, 0x3f6212];
-  for (let i = 0; i < 24; i++) {
-    const row = Math.floor(i / 12);
-    const col = i % 12;
-    _dummy.position.set(0.04, 0.65 + row * 0.55, -0.52 + col * 0.088);
-    _dummy.rotation.set(0, 0, (i % 5 === 0 ? 0.14 : 0));
-    _dummy.scale.set(1, 0.85 + (i % 3) * 0.12, 1);
-    _dummy.updateMatrix();
-    bookInst.setMatrixAt(i, _dummy.matrix);
-    _tmpColor.setHex(bookPalette[i % bookPalette.length]);
-    bookInst.setColorAt(i, _tmpColor);
-  }
-  bookInst.computeBoundingSphere();
-  shelfGroup.add(bookInst);
-  propsGroup.add(shelfGroup);
-
-  // Brass Stargazing Telescope on Mezzanine
-  const scopeGroup = new THREE.Group();
-  scopeGroup.position.set(-2.15, MEZZANINE_Y, 2.15);
-  makeMesh(scopeGroup, new THREE.CylinderGeometry(0.02, 0.03, 0.95, 8), mats.darkWalnut, -0.18, 0.45, 0).rotation.z = -0.25;
-  makeMesh(scopeGroup, new THREE.CylinderGeometry(0.02, 0.03, 0.95, 8), mats.darkWalnut, 0.18, 0.45, 0).rotation.z = 0.25;
-  makeMesh(scopeGroup, new THREE.CylinderGeometry(0.02, 0.03, 0.95, 8), mats.darkWalnut, 0, 0.45, -0.2).rotation.x = 0.25;
-  const scopeTube = makeMesh(scopeGroup, new THREE.CylinderGeometry(0.055, 0.04, 0.72, 14), mats.brassMetal, 0, 1.0, 0.08);
-  scopeTube.rotation.x = Math.PI * 0.35;
-  propsGroup.add(scopeGroup);
-
-  interactables.push({
-    id: 'mezz_telescope',
-    label: 'Brass Observatory Telescope',
-    actionVerb: 'Peer Through',
-    roomId: 'mezzanine',
-    mesh: scopeTube,
-    worldPos: new THREE.Vector3(-2.15, MEZZANINE_Y + 1.0, 2.15),
-    radius: 2.0,
-    onInteract: () => {
-      villaAudio.playClick(true);
-      scopeTube.rotation.y += 0.4;
-      return 'Gazing out across the Mediterranean cypress hills & pool deck!';
     },
   });
 
@@ -1138,13 +1079,13 @@ export function buildRoomsAndProps(
         tvTexture.needsUpdate = true;
       }
 
-      // Emit ambient steam/water particles
+      // Update butterflies & fountain/shower particles matching widened coordinates
       if (Math.random() < dt * 8) {
         if (stoveOn) spawnParticle(3.59, 1.12, -4.44, (Math.random() - 0.5) * 0.12, 0.45, (Math.random() - 0.5) * 0.12, 0xf8fafc, 0.9, 0.8);
         if (espressoBrewing) spawnParticle(2.65, 1.0, -4.4, 0, 0.35, 0, 0xfef3c7, 0.65, 0.5);
         if (kitchenTapOn) spawnParticle(1.75, 0.92, -4.55, (Math.random() - 0.5) * 0.25, 0.25, (Math.random() - 0.5) * 0.25, 0xbae6fd, 0.35, 0.5);
-        if (fountainOn) spawnParticle(0.6, 0.95, -4.4, (Math.random() - 0.5) * 0.35, 0.4, (Math.random() - 0.5) * 0.35, 0xbae6fd, 0.55, 0.6);
-        if (showerRunning) spawnParticle(0.65 + (Math.random() - 0.5) * 0.35, 2.1, -2.5 + (Math.random() - 0.5) * 0.4, 0, -2.2, 0, 0x93c5fd, 0.85, 0.45);
+        if (fountainOn) spawnParticle(0.66, 0.95, -4.42, (Math.random() - 0.5) * 0.35, 0.4, (Math.random() - 0.5) * 0.35, 0xbae6fd, 0.55, 0.6);
+        if (showerRunning) spawnParticle(0.72 + (Math.random() - 0.5) * 0.3, 2.1, -2.52 + (Math.random() - 0.5) * 0.4, 0, -2.2, 0, 0x93c5fd, 0.85, 0.45);
         if (grillOn) spawnParticle(6.0, 0.95, -3.0, (Math.random() - 0.5) * 0.2, 0.65, (Math.random() - 0.5) * 0.2, 0xd6d3d1, 1.1, 0.9);
       }
 

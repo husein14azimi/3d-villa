@@ -4,7 +4,7 @@ import {
   ROOMS,
   GOLDEN_KEYS,
   VILLA_SECRETS,
-  MEZZANINE_Y,
+  DISCOVERABLE_GROUND_ROOMS,
   PLAYER_RADIUS,
   buildVillaColliders,
   detectRoom,
@@ -13,18 +13,18 @@ import {
   calculateDiscoveryScore,
 } from './floorPlan';
 
-test('detectRoom accurately resolves all 8 ground rooms, +3 lounge, mezzanine, and garden', () => {
+test('detectRoom accurately resolves all single-story plan zones and garden', () => {
   assert.equal(detectRoom(-4.0, 0, 4.0).id, 'lobby');
-  assert.equal(detectRoom(-4.0, 0.5, 1.5).id, 'stairs');
-  assert.equal(detectRoom(-1.3, 0, 2.1).id, 'living');
+  assert.equal(detectRoom(-3.95, 0, 2.55).id, 'stairs');
+  assert.equal(detectRoom(-1.05, 0, 3.05).id, 'living');
   assert.equal(detectRoom(3.0, 0, 2.1).id, 'formal');
   assert.equal(detectRoom(2.8, 0, -3.0).id, 'kitchen');
   assert.equal(detectRoom(0.0, 0, -4.0).id, 'atrium');
-  assert.equal(detectRoom(-1.2, 0, -1.2).id, 'wc');
+  assert.equal(detectRoom(-0.82, 0, -1.25).id, 'wc');
   assert.equal(detectRoom(-3.5, 0, -3.5).id, 'bedroom');
   assert.equal(detectRoom(0.0, 0, -2.5).id, 'bathroom');
-  assert.equal(detectRoom(-3.2, MEZZANINE_Y, 0.9).id, 'mezzanine');
   assert.equal(detectRoom(0, 0, 7.5).id, 'garden');
+  assert.equal(ROOMS.some((r) => (r.id as string) === 'mezzanine'), false);
 });
 
 test('every room spawn coordinate sits cleanly outside solid colliders', () => {
@@ -47,38 +47,55 @@ test('every room spawn coordinate sits cleanly outside solid colliders', () => {
   }
 });
 
-test('curved duplex staircase rises smoothly from ground to mezzanine height', () => {
-  const hStart = getFloorHeightAt(-4.0, 2.6, 0);
-  const hMid = getFloorHeightAt(-4.0, 1.2, hStart);
-  const hCurve = getFloorHeightAt(-3.6, -0.4, hMid);
-  const hTop = getFloorHeightAt(-2.4, -1.0, 2.3);
-  assert.ok(hStart < 0.2, `Expected near 0 at stair foot, got ${hStart}`);
-  assert.ok(hMid > hStart && hMid < 1.6, `Expected mid height, got ${hMid}`);
-  assert.ok(hCurve > hMid, `Expected rising curve height, got ${hCurve}`);
-  assert.equal(hTop, MEZZANINE_Y);
+test('villa keeps single-story floor height and blocks walking onto decorative staircase', () => {
+  assert.equal(getFloorHeightAt(-1.0, 2.0), 0);
+  assert.equal(getFloorHeightAt(-3.5, -3.5), 0);
+  assert.equal(getFloorHeightAt(0, 7.5), -0.06);
+
+  const colliders = buildVillaColliders();
+  const atFoot = { x: -3.95, y: 0, z: 2.55 };
+  const tryClimb = resolveMovement(atFoot, 0, -0.6, colliders, {});
+  assert.equal(tryClimb.y, 0);
+  assert.ok(tryClimb.z >= 2.25, `Expected decorative stairs to block climbing past z=2.25, got ${tryClimb.z}`);
+});
+
+test('player can walk unobstructed from Living Hall straight through Bedroom Door into Bedroom 7', () => {
+  const colliders = buildVillaColliders();
+  let pos = { x: -2.55, y: 0, z: 0.1 }; // North Living Hall approaching Bedroom corridor
+  const openDoors = { bedroom_door: true };
+
+  // Walk straight North along x = -2.55 into Bedroom 7
+  for (let step = 0; step < 30; step++) {
+    pos = resolveMovement(pos, 0, -0.1, colliders, openDoors);
+  }
+
+  assert.ok(
+    pos.z <= -2.5,
+    `Expected unobstructed walk through bedroom entrance into bedroom (z <= -2.5), stopped at z=${pos.z.toFixed(2)}`
+  );
+  assert.equal(detectRoom(pos.x, pos.y, pos.z).id, 'bedroom');
 });
 
 test('resolveMovement blocks closed doors and lets player pass when door opens', () => {
   const colliders = buildVillaColliders();
   const start = { x: -4.0, y: 0, z: 4.55 };
 
-  // Closed front door should stop south movement across z = 4.9
   const blocked = resolveMovement(start, 0, 0.5, colliders, { front_door: false });
   assert.equal(blocked.z, start.z);
 
-  // Open front door lets player step south onto the porch
   const passed = resolveMovement(start, 0, 0.5, colliders, { front_door: true });
   assert.ok(passed.z > start.z);
 });
 
 test('discovery score calculates percentage and architectural rank accurately', () => {
   assert.equal(GOLDEN_KEYS.length, 10);
+  assert.equal(DISCOVERABLE_GROUND_ROOMS.length, 9);
   assert.equal(VILLA_SECRETS.length, 8);
   assert.deepEqual(calculateDiscoveryScore(0, 0, 0), {
     percentage: 0,
     rank: 'First-Time Guest',
   });
-  assert.deepEqual(calculateDiscoveryScore(10, 10, 8), {
+  assert.deepEqual(calculateDiscoveryScore(10, 9, 8), {
     percentage: 100,
     rank: 'Master Villa Architect',
   });
