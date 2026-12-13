@@ -1,5 +1,6 @@
 'use client';
 
+import type { RefObject } from 'react';
 import {
   Map,
   SlidersHorizontal,
@@ -17,7 +18,6 @@ import {
 } from 'lucide-react';
 import {
   DISCOVERABLE_GROUND_ROOMS,
-  GOLDEN_KEYS,
   VILLA_SECRETS,
   calculateDiscoveryScore,
   toPersianDigits,
@@ -29,6 +29,7 @@ interface VillaHUDProps {
   phase: GamePhase;
   hud: VillaHUDState;
   muted: boolean;
+  promptButtonRef: RefObject<HTMLButtonElement | null>;
   onStart: () => void;
   onResume: () => void;
   onPause: () => void;
@@ -42,13 +43,13 @@ interface VillaHUDProps {
   onInteract: () => void;
   onJump: () => void;
   onJoystickMove: (x: number, y: number) => void;
-  onContinueRoam: () => void;
 }
 
 export default function VillaHUD({
   phase,
   hud,
   muted,
+  promptButtonRef,
   onStart,
   onResume,
   onPause,
@@ -62,10 +63,8 @@ export default function VillaHUD({
   onInteract,
   onJump,
   onJoystickMove,
-  onContinueRoam,
 }: VillaHUDProps) {
   const { percentage, rank } = calculateDiscoveryScore(
-    hud.collectedKeys.length,
     hud.visitedRooms.length,
     hud.triggeredSecrets.length
   );
@@ -74,7 +73,6 @@ export default function VillaHUD({
   if (phase === 'title') {
     return (
       <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-5 sm:p-10">
-        {/* Top architectural wordmark */}
         <div className="pt-safe flex items-center justify-between">
           <div className="bg-[#14171c]/82 border border-white/15 rounded-xl px-4 py-2.5 pointer-events-auto">
             <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#f5f1e8]">
@@ -87,7 +85,6 @@ export default function VillaHUD({
           </div>
         </div>
 
-        {/* Lower-start calm composition with bespoke SVG crest */}
         <div className="max-w-md bg-[#14171c]/88 border border-white/15 rounded-2xl p-6 sm:p-7 pointer-events-auto shadow-2xl">
           <div className="flex items-center gap-3 mb-4">
             <svg
@@ -119,13 +116,13 @@ export default function VillaHUD({
                 ویلا
               </h1>
               <p className="text-xs text-[#c7bfb1] mt-1.5">
-                ویلای یک‌طبقه · ۸ فضای پلان · نورگیر مرکزی
+                ویلای یک‌طبقه · استخر رو به نشیمن · نورپردازی پویا
               </p>
             </div>
           </div>
 
           <p className="text-sm text-[#ddd6c8] leading-relaxed mb-5">
-            در تمام فضاهای این ویلای مدرن قدم بزنید، لوازم آشپزخانه را روشن کنید، صفحه گرامافون بچرخانید، تاس تخته نرد بیندازید و هر ۱۰ کلید طلایی پنهان را پیدا کنید.
+            در تمام فضاهای این ویلای مدرن قدم بزنید، از پنجره قدی نشیمن استخر را تماشا کنید، فیوز اصلی برق را در ساعات مختلف روز امتحان کنید و از آینه‌ها و لوازم خانه استفاده نمایید.
           </p>
 
           <button
@@ -139,7 +136,7 @@ export default function VillaHUD({
           </button>
 
           <p className="mt-4 text-[11px] text-[#a79f91] text-center">
-            جوی‌استیک یا WASD برای حرکت · کشیدن صفحه برای نگاه · لمس اشیاء یا کلید E
+            جوی‌استیک یا WASD برای حرکت · کشیدن صفحه برای نگاه · روبه‌رو شدن با اشیاء یا کلید E
           </p>
         </div>
       </div>
@@ -163,24 +160,18 @@ export default function VillaHUD({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center bg-black/25 rounded-xl p-3">
-            <div>
-              <div className="font-mono-num text-lg font-semibold text-[#e3b868]">
-                {toPersianDigits(hud.collectedKeys.length)}/{toPersianDigits(GOLDEN_KEYS.length)}
-              </div>
-              <div className="text-[11px] text-[#b5afa2]">کلیدها</div>
-            </div>
+          <div className="grid grid-cols-2 gap-2 text-center bg-black/25 rounded-xl p-3">
             <div>
               <div className="font-mono-num text-lg font-semibold text-white">
                 {toPersianDigits(hud.visitedRooms.length)}/{toPersianDigits(DISCOVERABLE_GROUND_ROOMS.length)}
               </div>
-              <div className="text-[11px] text-[#b5afa2]">فضاها</div>
+              <div className="text-[11px] text-[#b5afa2]">فضاهای بازدیدشده</div>
             </div>
             <div>
               <div className="font-mono-num text-lg font-semibold text-emerald-400">
                 {toPersianDigits(hud.triggeredSecrets.length)}/{toPersianDigits(VILLA_SECRETS.length)}
               </div>
-              <div className="text-[11px] text-[#b5afa2]">تجربه‌ها</div>
+              <div className="text-[11px] text-[#b5afa2]">تجربه‌های تعاملی</div>
             </div>
           </div>
 
@@ -198,7 +189,7 @@ export default function VillaHUD({
               className="w-full min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-[#f5f1e8] font-medium text-sm flex items-center justify-center gap-2 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>شروع مجدد کلیدها</span>
+              <span>شروع مجدد گشت‌وگذار</span>
             </button>
             <button
               type="button"
@@ -213,92 +204,21 @@ export default function VillaHUD({
     );
   }
 
-  // --- VICTORY / ALL KEYS COLLECTED MODAL ---
-  if (phase === 'gameover') {
-    const mins = toPersianDigits(Math.floor(hud.elapsedSeconds / 60));
-    const secs = toPersianDigits(String(hud.elapsedSeconds % 60).padStart(2, '0'));
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="جشن یافتن همه کلیدهای ویلا"
-        className="fixed inset-0 z-30 bg-[#0e1116]/84 flex items-center justify-center p-4"
-      >
-        <div className="w-full max-w-md bg-[#181c23] border border-[#e3b868]/40 rounded-2xl p-6 text-[#f5f1e8] shadow-2xl space-y-5">
-          <div>
-            <h2 className="font-display text-3xl font-semibold text-[#e3b868]">
-              معمار ارشد ویلا
-            </h2>
-            <p className="text-sm text-[#d6cec0] mt-1">
-              هر ۱۰ کلید طلایی معماری را در سراسر ویلا پیدا کردید!
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 text-center bg-black/30 rounded-xl p-3">
-            <div>
-              <div className="font-mono-num text-xl font-semibold text-[#e3b868]">
-                {toPersianDigits(hud.collectedKeys.length)}/{toPersianDigits(GOLDEN_KEYS.length)}
-              </div>
-              <div className="text-[11px] text-[#b5afa2]">کلیدهای یافت‌شده</div>
-            </div>
-            <div>
-              <div className="font-mono-num text-xl font-semibold text-white">
-                {toPersianDigits(hud.visitedRooms.length)}/{toPersianDigits(DISCOVERABLE_GROUND_ROOMS.length)}
-              </div>
-              <div className="text-[11px] text-[#b5afa2]">فضاها</div>
-            </div>
-            <div>
-              <div className="font-mono-num text-xl font-semibold text-emerald-400">
-                {mins}:{secs}
-              </div>
-              <div className="text-[11px] text-[#b5afa2]">زمان</div>
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={onContinueRoam}
-              className="w-full min-h-[46px] rounded-xl bg-[#e3b868] hover:bg-[#ecc57b] text-[#14171c] font-semibold text-sm transition-colors"
-            >
-              ادامه گشت‌وگذار آزاد
-            </button>
-            <button
-              type="button"
-              data-start="true"
-              onClick={onRestart}
-              className="w-full min-h-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-[#f5f1e8] font-medium text-sm transition-colors"
-            >
-              بازی دوباره
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   // --- ACTIVE PLAYING HUD ---
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4 pt-safe pb-safe">
       {/* Top Compact Bar */}
       <div className="flex items-start justify-between gap-2">
-        {/* Room & Discovery Readout */}
         <div className="bg-[#14171c]/82 border border-white/12 rounded-xl px-3 py-2 pointer-events-auto max-w-[46vw] sm:max-w-xs">
           <div className="text-xs sm:text-sm font-semibold text-[#f5f1e8] truncate">
             {hud.currentRoomName}
           </div>
           <div className="text-[11px] text-[#c8c0b1] font-mono-num flex items-center gap-1.5 truncate">
             <span>
-              {toPersianDigits(hud.collectedKeys.length)}/{toPersianDigits(GOLDEN_KEYS.length)} کلید
+              {toPersianDigits(hud.visitedRooms.length)}/{toPersianDigits(DISCOVERABLE_GROUND_ROOMS.length)} فضا
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {toPersianDigits(hud.visitedRooms.length)}/{toPersianDigits(DISCOVERABLE_GROUND_ROOMS.length)} فضا
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              ·
-            </span>
-            <span className="hidden sm:inline">
               {toPersianDigits(hud.currentRoomArea)} متر مربع
             </span>
           </div>
@@ -306,7 +226,6 @@ export default function VillaHUD({
 
         {/* Compact 44x44 Utility Icon Cluster */}
         <div className="flex items-center gap-1.5 pointer-events-auto">
-          {/* Desktop Wide-Angle Lens Toggle */}
           <button
             type="button"
             tabIndex={-1}
@@ -329,6 +248,7 @@ export default function VillaHUD({
             )}
           </button>
 
+          {/* POV Toggle Button (neutral foreground icon, no accent color) */}
           <button
             type="button"
             tabIndex={-1}
@@ -343,9 +263,9 @@ export default function VillaHUD({
             className="min-w-[44px] min-h-[44px] rounded-xl bg-[#14171c]/84 border border-white/15 hover:bg-[#232833] text-[#f5f1e8] flex items-center justify-center transition-colors"
           >
             {hud.cameraMode === 'walk' ? (
-              <Eye className="w-5 h-5 text-[#e3b868]" />
+              <Eye className="w-5 h-5" />
             ) : (
-              <Footprints className="w-5 h-5 text-[#e3b868]" />
+              <Footprints className="w-5 h-5" />
             )}
           </button>
 
@@ -370,8 +290,8 @@ export default function VillaHUD({
               e.currentTarget.blur();
               onOpenCustomize();
             }}
-            aria-label="تنظیمات نور، لنز و متریال"
-            title="فضا و متریال"
+            aria-label="تنظیمات نور، فیوز و متریال"
+            title="فضا، برق و متریال"
             className="min-w-[44px] min-h-[44px] rounded-xl bg-[#14171c]/84 border border-white/15 hover:bg-[#232833] text-[#f5f1e8] flex items-center justify-center transition-colors"
           >
             <SlidersHorizontal className="w-5 h-5" />
@@ -433,25 +353,24 @@ export default function VillaHUD({
         </div>
       )}
 
-      {/* Contextual Interact CTA centered above bottom thumb row */}
-      {hud.nearbyPrompt && (
-        <div className="fixed bottom-[124px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[90vw]">
-          <button
-            type="button"
-            onClick={onInteract}
-            className="min-h-[46px] max-w-full px-4 py-2 rounded-xl bg-[#e3b868] hover:bg-[#ecc57b] active:scale-[0.97] text-[#14171c] font-semibold text-sm flex items-center gap-2 shadow-xl transition-all"
-          >
-            <Hand className="w-4 h-4 shrink-0" />
-            <span className="truncate">
-              {hud.nearbyPrompt.actionVerb} · {hud.nearbyPrompt.label}
-            </span>
-          </button>
-        </div>
+      {/* World-Anchored Interact Button Floating at Top of Targeted Object */}
+      {hud.nearbyPrompt && hud.cameraMode === 'walk' && (
+        <button
+          ref={promptButtonRef}
+          type="button"
+          onClick={onInteract}
+          style={{ left: 0, top: 0, opacity: 0 }}
+          className="fixed z-20 min-h-[44px] max-w-[78vw] px-3.5 py-2 rounded-xl bg-[#e3b868] hover:bg-[#ecc57b] active:scale-[0.97] text-[#14171c] font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-xl border border-[#f8df9d] whitespace-nowrap"
+        >
+          <Hand className="w-4 h-4 shrink-0" />
+          <span className="truncate">
+            {hud.nearbyPrompt.actionVerb} · {hud.nearbyPrompt.label}
+          </span>
+        </button>
       )}
 
       {/* Bottom Thumb-Zone Controls (forced LTR layout for consistent left/right ergonomics) */}
       <div dir="ltr" className="flex items-end justify-between gap-3 w-full">
-        {/* Left Thumbstick (Walk Mode) */}
         <div className="pointer-events-auto shrink-0">
           {hud.cameraMode === 'walk' ? (
             <VirtualJoystick onChange={onJoystickMove} />
@@ -462,7 +381,6 @@ export default function VillaHUD({
           )}
         </div>
 
-        {/* Right Action Cluster: Mobile Wide Lens + Mobile Mute + Jump */}
         <div className="flex items-center gap-2 pointer-events-auto shrink-0">
           <button
             type="button"

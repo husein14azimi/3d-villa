@@ -18,7 +18,6 @@ const INITIAL_HUD: VillaHUDState = {
   currentRoomPersian: 'لابی ورودی',
   currentRoomArea: 2.5,
   visitedRooms: ['lobby'],
-  collectedKeys: [],
   triggeredSecrets: [],
   nearbyPrompt: null,
   lastToast: null,
@@ -26,6 +25,7 @@ const INITIAL_HUD: VillaHUDState = {
   cameraMode: 'walk',
   lensMode: 'normal',
   timeOfDay: 'golden',
+  houseFuseOn: true,
   floorStyle: 'oak',
   wallTone: 'limestone',
   roofMode: 'auto',
@@ -39,6 +39,7 @@ export default function VillaApp() {
   const [mapOpen, setMapOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const engineRef = useRef<VillaEngineHandle | null>(null);
+  const promptButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const applyPhase = useCallback((next: GamePhase) => {
     setPhase(next);
@@ -54,7 +55,6 @@ export default function VillaApp() {
     applyPhase('playing');
   }, [applyPhase]);
 
-  // Sync game state to body dataset & support ?autostart=1
   useEffect(() => {
     document.body.dataset.state = phase;
   }, [phase]);
@@ -79,7 +79,6 @@ export default function VillaApp() {
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, handleStart]);
 
-  // Auto-dismiss transient toast
   useEffect(() => {
     if (!hud.lastToast) return;
     const t = window.setTimeout(() => {
@@ -91,14 +90,6 @@ export default function VillaApp() {
   const handleHUDUpdate = useCallback((patch: Partial<VillaHUDState>) => {
     setHud((prev) => ({ ...prev, ...patch }));
   }, []);
-
-  const handleVictory = useCallback(
-    (elapsedSeconds: number) => {
-      setHud((prev) => ({ ...prev, elapsedSeconds }));
-      applyPhase('gameover');
-    },
-    [applyPhase]
-  );
 
   const handleRestart = useCallback(() => {
     engineRef.current?.resetRun();
@@ -119,8 +110,8 @@ export default function VillaApp() {
     <main className="relative w-full h-full overflow-hidden bg-[#14171c]">
       <VillaCanvas
         gamePhase={phase}
+        promptButtonRef={promptButtonRef}
         onHUDUpdate={handleHUDUpdate}
-        onVictory={handleVictory}
         onEngineReady={(handle) => {
           engineRef.current = handle;
         }}
@@ -135,6 +126,7 @@ export default function VillaApp() {
         phase={phase}
         hud={hud}
         muted={muted}
+        promptButtonRef={promptButtonRef}
         onStart={handleStart}
         onResume={() => applyPhase('playing')}
         onPause={() => {
@@ -168,14 +160,12 @@ export default function VillaApp() {
         onInteract={() => engineRef.current?.triggerNearbyInteract()}
         onJump={() => engineRef.current?.jump()}
         onJoystickMove={(x, y) => engineRef.current?.setJoystick(x, y)}
-        onContinueRoam={() => applyPhase('playing')}
       />
 
       <BlueprintModal
         open={mapOpen}
         currentRoomId={hud.currentRoomId}
         visitedRooms={hud.visitedRooms}
-        collectedKeys={hud.collectedKeys}
         onSelectRoom={(roomId) => engineRef.current?.teleportToRoom(roomId)}
         onClose={() => setMapOpen(false)}
       />
@@ -184,12 +174,14 @@ export default function VillaApp() {
         open={customizeOpen}
         lensMode={hud.lensMode}
         timeOfDay={hud.timeOfDay}
+        houseFuseOn={hud.houseFuseOn}
         floorStyle={hud.floorStyle}
         wallTone={hud.wallTone}
         roofMode={hud.roofMode}
         triggeredSecrets={hud.triggeredSecrets}
         onSetLensMode={(l) => engineRef.current?.setLensMode(l)}
         onSetTimeOfDay={(t) => engineRef.current?.setTimeOfDay(t)}
+        onSetHouseFuse={(on) => engineRef.current?.setHouseFuse(on)}
         onSetFloorStyle={(f) => engineRef.current?.setFloorStyle(f)}
         onSetWallTone={(w) => engineRef.current?.setWallTone(w)}
         onSetRoofMode={(r) => engineRef.current?.setRoofMode(r)}

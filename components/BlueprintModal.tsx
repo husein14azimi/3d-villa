@@ -1,13 +1,12 @@
 'use client';
 
-import { MapPin, X, Check, KeyRound } from 'lucide-react';
-import { GOLDEN_KEYS, ROOMS, toPersianDigits, type RoomId } from '@/lib/villa/floorPlan';
+import { MapPin, X, Check } from 'lucide-react';
+import { ROOMS, toPersianDigits, type RoomId } from '@/lib/villa/floorPlan';
 
 interface BlueprintModalProps {
   open: boolean;
   currentRoomId: RoomId;
   visitedRooms: RoomId[];
-  collectedKeys: string[];
   onSelectRoom: (roomId: RoomId) => void;
   onClose: () => void;
 }
@@ -16,7 +15,6 @@ export default function BlueprintModal({
   open,
   currentRoomId,
   visitedRooms,
-  collectedKeys,
   onSelectRoom,
   onClose,
 }: BlueprintModalProps) {
@@ -53,25 +51,23 @@ export default function BlueprintModal({
           </button>
         </div>
 
-        {/* Interactive Architectural Blueprint Grid (kept LTR coordinates so East/West match 3D world) */}
+        {/* Interactive Architectural Blueprint Grid (LTR coordinates match 3D world) */}
         <div
           dir="ltr"
-          className="mt-4 relative w-full aspect-[10/11.4] max-w-[460px] mx-auto bg-[#101318] border border-[#3a4150] rounded-xl p-2 overflow-hidden"
+          className="mt-4 relative w-full aspect-[10/11.6] max-w-[460px] mx-auto bg-[#101318] border border-[#3a4150] rounded-xl p-2 overflow-hidden"
         >
           <div className="relative w-full h-full">
             {ROOMS.map((room) => {
               const isCurrent = room.id === currentRoomId;
               const isVisited = visitedRooms.includes(room.id);
-              const roomKey = GOLDEN_KEYS.find((k) => k.roomId === room.id);
-              const keyCollected = roomKey ? collectedKeys.includes(roomKey.id) : true;
               const style: React.CSSProperties =
                 room.id === 'garden'
-                  ? { left: '0%', top: '87%', width: '100%', height: '13%' }
+                  ? { left: '0%', top: '86%', width: '100%', height: '14%' }
                   : {
                       left: `${room.mapRect.x}%`,
-                      top: `${room.mapRect.y * 0.86}%`,
+                      top: `${room.mapRect.y * 0.85}%`,
                       width: `${room.mapRect.w}%`,
-                      height: `${room.mapRect.h * 0.86}%`,
+                      height: `${room.mapRect.h * 0.85}%`,
                     };
 
               return (
@@ -97,9 +93,6 @@ export default function BlueprintModal({
                       {room.code}
                     </span>
                     <span className="flex items-center gap-0.5">
-                      {!keyCollected && (
-                        <KeyRound className="w-3 h-3 text-[#f5c451]" aria-label="کلید پنهان" />
-                      )}
                       {isCurrent && (
                         <MapPin className="w-3.5 h-3.5 text-[#f5c451]" aria-label="موقعیت فعلی" />
                       )}
@@ -116,6 +109,12 @@ export default function BlueprintModal({
                       {toPersianDigits(room.areaSqm)} متر مربع
                     </div>
                   </div>
+                  {room.id === 'garden' && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute bottom-1 left-[34%] w-[44%] h-2.5 rounded-sm bg-cyan-500/40 border border-cyan-300/60"
+                    />
+                  )}
                 </button>
               );
             })}

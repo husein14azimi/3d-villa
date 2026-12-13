@@ -1,18 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
-  GOLDEN_KEYS,
   PLAYER_EYE_HEIGHT,
   ROOMS,
   buildVillaColliders,
   computeResponsiveFov,
   detectRoom,
+  hasLineOfSight,
   resolveMovement,
-  toPersianDigits,
   type RoomId,
 } from '@/lib/villa/floorPlan';
 import { createVillaMaterials } from '@/lib/villa/materials';
@@ -34,8 +33,8 @@ import type {
 
 interface VillaCanvasProps {
   gamePhase: GamePhase;
+  promptButtonRef: RefObject<HTMLButtonElement | null>;
   onHUDUpdate: (patch: Partial<VillaHUDState>) => void;
-  onVictory: (elapsedSeconds: number) => void;
   onEngineReady: (handle: VillaEngineHandle) => void;
   onRequestPause: () => void;
 }
@@ -49,56 +48,81 @@ const TIME_PRESETS: Record<
     sunPos: [number, number, number];
     hemiSky: number;
     hemiGround: number;
-    hemiIntensity: number;
+    hemiIntensityOn: number;
+    hemiIntensityOff: number;
+    envOn: number;
+    envOff: number;
+    exposureOn: number;
+    exposureOff: number;
     nightFactor: number;
   }
 > = {
   morning: {
     skyHex: 0xcbe3f5,
-    sunColor: 0xfff3db,
-    sunIntensity: 1.9,
-    sunPos: [14, 18, 10],
-    hemiSky: 0xdbeafe,
+    sunColor: 0xfff5e4,
+    sunIntensity: 2.55,
+    sunPos: [15, 20, 12],
+    hemiSky: 0xe0f2fe,
     hemiGround: 0x8b7d6b,
-    hemiIntensity: 0.78,
-    nightFactor: 0.1,
+    hemiIntensityOn: 0.86,
+    hemiIntensityOff: 0.78,
+    envOn: 0.88,
+    envOff: 0.82,
+    exposureOn: 1.12,
+    exposureOff: 1.08,
+    nightFactor: 0.08,
   },
   golden: {
-    skyHex: 0xefd0a8,
-    sunColor: 0xffb86b,
-    sunIntensity: 2.1,
-    sunPos: [-16, 10, 14],
+    skyHex: 0xefc99b,
+    sunColor: 0xffa44d,
+    sunIntensity: 2.75,
+    sunPos: [-16, 7.5, 15],
     hemiSky: 0xfde68a,
-    hemiGround: 0x6b5b4d,
-    hemiIntensity: 0.68,
-    nightFactor: 0.35,
+    hemiGround: 0x5c4738,
+    hemiIntensityOn: 0.64,
+    hemiIntensityOff: 0.54,
+    envOn: 0.7,
+    envOff: 0.56,
+    exposureOn: 1.1,
+    exposureOff: 1.02,
+    nightFactor: 0.38,
   },
   twilight: {
-    skyHex: 0x3b496b,
-    sunColor: 0x93c5fd,
-    sunIntensity: 0.85,
-    sunPos: [-12, 9, -12],
-    hemiSky: 0x64748b,
-    hemiGround: 0x262933,
-    hemiIntensity: 0.52,
-    nightFactor: 0.78,
+    skyHex: 0x2c3858,
+    sunColor: 0x7aa2f7,
+    sunIntensity: 0.72,
+    sunPos: [-12, 10, -14],
+    hemiSky: 0x475569,
+    hemiGround: 0x1a202c,
+    hemiIntensityOn: 0.44,
+    hemiIntensityOff: 0.26,
+    envOn: 0.36,
+    envOff: 0.16,
+    exposureOn: 1.06,
+    exposureOff: 0.94,
+    nightFactor: 0.8,
   },
   night: {
-    skyHex: 0x101521,
-    sunColor: 0x9db4ff,
-    sunIntensity: 0.5,
+    skyHex: 0x090d18,
+    sunColor: 0x8ea8ff,
+    sunIntensity: 0.32,
     sunPos: [10, 16, -12],
-    hemiSky: 0x334155,
-    hemiGround: 0x111827,
-    hemiIntensity: 0.36,
+    hemiSky: 0x1e293b,
+    hemiGround: 0x070a12,
+    hemiIntensityOn: 0.24,
+    hemiIntensityOff: 0.1,
+    envOn: 0.24,
+    envOff: 0.05,
+    exposureOn: 1.06,
+    exposureOff: 0.88,
     nightFactor: 1.0,
   },
 };
 
 export default function VillaCanvas({
   gamePhase,
+  promptButtonRef,
   onHUDUpdate,
-  onVictory,
   onEngineReady,
   onRequestPause,
 }: VillaCanvasProps) {
@@ -106,21 +130,25 @@ export default function VillaCanvas({
   const [webglError, setWebglError] = useState(false);
 
   const phaseRef = useRef<GamePhase>(gamePhase);
-  const callbacksRef = useRef({ onHUDUpdate, onVictory, onEngineReady, onRequestPause });
+  const callbacksRef = useRef({ onHUDUpdate, onEngineReady, onRequestPause });
+  const promptBtnElRef = useRef(promptButtonRef);
 
   useEffect(() => {
     phaseRef.current = gamePhase;
   }, [gamePhase]);
 
   useEffect(() => {
-    callbacksRef.current = { onHUDUpdate, onVictory, onEngineReady, onRequestPause };
-  }, [onHUDUpdate, onVictory, onEngineReady, onRequestPause]);
+    callbacksRef.current = { onHUDUpdate, onEngineReady, onRequestPause };
+  }, [onHUDUpdate, onEngineReady, onRequestPause]);
+
+  useEffect(() => {
+    promptBtnElRef.current = promptButtonRef;
+  }, [promptButtonRef]);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Detect software WebGL (SwiftShader/llvmpipe) to keep rendering fluid everywhere
     const isSoftwareGl = (() => {
       try {
         const probe = document.createElement('canvas');
@@ -149,7 +177,7 @@ export default function VillaCanvas({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.1;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -176,16 +204,17 @@ export default function VillaCanvas({
     const scene = new THREE.Scene();
     const initialPreset = TIME_PRESETS.golden;
     scene.background = new THREE.Color(initialPreset.skyHex);
-    scene.fog = new THREE.FogExp2(initialPreset.skyHex, 0.024);
+    scene.fog = new THREE.FogExp2(initialPreset.skyHex, 0.022);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
+    scene.environmentIntensity = initialPreset.envOn;
     pmremGenerator.dispose();
 
-    const initialW = container.clientWidth || window.innerWidth;
-    const initialH = container.clientHeight || window.innerHeight;
-    let currentAspect = initialW / Math.max(1, initialH);
+    let viewW = container.clientWidth || window.innerWidth;
+    let viewH = container.clientHeight || window.innerHeight;
+    let currentAspect = viewW / Math.max(1, viewH);
 
     const camera = new THREE.PerspectiveCamera(
       computeResponsiveFov(currentAspect, 'walk', 'normal'),
@@ -203,11 +232,10 @@ export default function VillaCanvas({
     orbitControls.target.set(0, 1.0, 0);
     orbitControls.enabled = false;
 
-    // Warm/Cool Lighting Rig (1 shadow caster)
     const hemiLight = new THREE.HemisphereLight(
       initialPreset.hemiSky,
       initialPreset.hemiGround,
-      initialPreset.hemiIntensity
+      initialPreset.hemiIntensityOn
     );
     scene.add(hemiLight);
 
@@ -231,7 +259,6 @@ export default function VillaCanvas({
     const interactables: InteractableItem[] = [];
     const colliders = buildVillaColliders();
 
-    const collectedKeySet = new Set<string>();
     const visitedRoomSet = new Set<RoomId>(['lobby']);
     const triggeredSecretSet = new Set<string>();
 
@@ -244,21 +271,30 @@ export default function VillaCanvas({
     const arch = buildArchitecture(mats, interactables);
     scene.add(arch.villaGroup);
 
+    let activeTimeOfDay: TimeOfDay = 'golden';
+
+    const syncSceneLighting = (time: TimeOfDay, fuseOn: boolean) => {
+      const p = TIME_PRESETS[time];
+      (scene.background as THREE.Color).setHex(p.skyHex);
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.setHex(p.skyHex);
+      }
+      sunLight.color.setHex(p.sunColor);
+      sunLight.intensity = p.sunIntensity;
+      sunLight.position.set(...p.sunPos);
+      hemiLight.color.setHex(p.hemiSky);
+      hemiLight.groundColor.setHex(p.hemiGround);
+      hemiLight.intensity = fuseOn ? p.hemiIntensityOn : p.hemiIntensityOff;
+      scene.environmentIntensity = fuseOn ? p.envOn : p.envOff;
+      renderer.toneMappingExposure = fuseOn ? p.exposureOn : p.exposureOff;
+      propsCtrl.setDayNightLights(p.nightFactor);
+    };
+
     const propsCtrl = buildRoomsAndProps(
       scene,
       mats,
       interactables,
-      (keyId, title) => {
-        if (collectedKeySet.has(keyId)) return;
-        collectedKeySet.add(keyId);
-        const list = Array.from(collectedKeySet);
-        callbacksRef.current.onHUDUpdate({ collectedKeys: list });
-        emitToast(`${title} پیدا شد (${toPersianDigits(list.length)}/${toPersianDigits(GOLDEN_KEYS.length)})!`);
-        if (list.length >= GOLDEN_KEYS.length) {
-          villaAudio.playVictoryFanfare();
-          callbacksRef.current.onVictory(Math.round(elapsedPlaySeconds));
-        }
-      },
+      isSoftwareGl,
       (secretId) => {
         if (!triggeredSecretSet.has(secretId)) {
           triggeredSecretSet.add(secretId);
@@ -266,6 +302,10 @@ export default function VillaCanvas({
             triggeredSecrets: Array.from(triggeredSecretSet),
           });
         }
+      },
+      (fuseOn) => {
+        syncSceneLighting(activeTimeOfDay, fuseOn);
+        callbacksRef.current.onHUDUpdate({ houseFuseOn: fuseOn });
       }
     );
 
@@ -285,10 +325,9 @@ export default function VillaCanvas({
     let activeCameraMode: CameraMode = 'walk';
     let activeLensMode: LensMode = 'normal';
     let targetFov = computeResponsiveFov(currentAspect, activeCameraMode, activeLensMode);
-    let activeTimeOfDay: TimeOfDay = 'golden';
     let activeRoofMode: RoofMode = 'auto';
     let currentRoomId: RoomId = 'lobby';
-    let currentNearbyId: string | null = null;
+    let currentNearbyItem: InteractableItem | null = null;
     let prevPhase: GamePhase = phaseRef.current;
 
     const refreshTargetFov = () => {
@@ -309,23 +348,12 @@ export default function VillaCanvas({
 
     const applyTimePreset = (time: TimeOfDay) => {
       activeTimeOfDay = time;
-      const p = TIME_PRESETS[time];
-      (scene.background as THREE.Color).setHex(p.skyHex);
-      if (scene.fog instanceof THREE.FogExp2) {
-        scene.fog.color.setHex(p.skyHex);
-      }
-      sunLight.color.setHex(p.sunColor);
-      sunLight.intensity = p.sunIntensity;
-      sunLight.position.set(...p.sunPos);
-      hemiLight.color.setHex(p.hemiSky);
-      hemiLight.groundColor.setHex(p.hemiGround);
-      hemiLight.intensity = p.hemiIntensity;
-      propsCtrl.setDayNightLights(p.nightFactor);
+      syncSceneLighting(time, propsCtrl.isHouseFuseOn());
       callbacksRef.current.onHUDUpdate({ timeOfDay: time });
     };
     applyTimePreset('golden');
 
-    // Input Tracking (Keyboard + Touch Joystick + Touch/Mouse Drag Look + Tap Raycast)
+    // Input Tracking
     const keysPressed = new Set<string>();
     const joystick = { x: 0, y: 0 };
 
@@ -367,17 +395,29 @@ export default function VillaCanvas({
     const _ndc = new THREE.Vector2();
     const _forward = new THREE.Vector3();
     const _right = new THREE.Vector3();
+    const _camDir = new THREE.Vector3();
+    const _toObj = new THREE.Vector3();
+    const _projVec = new THREE.Vector3();
     const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
     const interactableMeshes = interactables.map((item) => item.mesh);
 
+    const projectAnchorToScreen = (anchor: THREE.Vector3): { x: number; y: number; inFront: boolean } => {
+      _projVec.copy(anchor).project(camera);
+      const inFront = _projVec.z >= -1 && _projVec.z < 1;
+      const rawX = (_projVec.x * 0.5 + 0.5) * viewW;
+      const rawY = (-_projVec.y * 0.5 + 0.5) * viewH;
+      return {
+        x: Math.max(76, Math.min(viewW - 76, rawX)),
+        y: Math.max(82, Math.min(viewH - 132, rawY)),
+        inFront,
+      };
+    };
+
     const triggerBestNearby = () => {
-      if (!currentNearbyId) return;
-      const target = interactables.find((i) => i.id === currentNearbyId);
-      if (target) {
-        const msg = target.onInteract();
-        emitToast(msg);
-      }
+      if (!currentNearbyItem) return;
+      const msg = currentNearbyItem.onInteract();
+      emitToast(msg);
     };
 
     // Pointer drag-to-look + tap-to-interact
@@ -419,7 +459,6 @@ export default function VillaCanvas({
       if (e.pointerId !== dragPointerId) return;
       dragPointerId = null;
 
-      // Short tap -> raycast interactable 3D object directly!
       if (phaseRef.current === 'playing' && totalDragDist < 16) {
         const rect = canvas.getBoundingClientRect();
         _ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -452,7 +491,7 @@ export default function VillaCanvas({
       camera.quaternion.setFromEuler(_euler);
     };
 
-    // Expose imperative controls to React HUD
+    // Imperative controls exposed to React HUD
     const handle: VillaEngineHandle = {
       teleportToRoom: (roomId: RoomId) => {
         const room = ROOMS.find((r) => r.id === roomId);
@@ -485,6 +524,10 @@ export default function VillaCanvas({
       setCameraMode: (mode: CameraMode) => {
         activeCameraMode = mode;
         orbitControls.enabled = mode === 'dollhouse';
+        if (mode === 'dollhouse' && currentNearbyItem) {
+          currentNearbyItem = null;
+          callbacksRef.current.onHUDUpdate({ nearbyPrompt: null });
+        }
         refreshTargetFov();
         camera.fov = targetFov;
         camera.updateProjectionMatrix();
@@ -508,6 +551,12 @@ export default function VillaCanvas({
       },
       setTimeOfDay: (time: TimeOfDay) => {
         applyTimePreset(time);
+        renderer.render(scene, camera);
+      },
+      setHouseFuse: (on: boolean) => {
+        propsCtrl.setHouseFuse(on);
+        villaAudio.playClick(on);
+        emitToast(on ? 'فیوز اصلی وصل شد — چراغ‌های خانه روشن شدند' : 'فیوز اصلی قطع شد — چراغ‌های خانه خاموش شدند');
         renderer.render(scene, camera);
       },
       setFloorStyle: (style: FloorStyle) => {
@@ -537,12 +586,12 @@ export default function VillaCanvas({
         joystick.y = y;
       },
       resetRun: () => {
-        collectedKeySet.clear();
         visitedRoomSet.clear();
         visitedRoomSet.add('lobby');
         triggeredSecretSet.clear();
         elapsedPlaySeconds = 0;
-        propsCtrl.resetCollectibles();
+        currentNearbyItem = null;
+        propsCtrl.setHouseFuse(true);
         const s = ROOMS.find((r) => r.id === 'lobby')!.spawn;
         playerPos.set(s.x, s.y, s.z);
         playerYaw = s.yaw;
@@ -551,14 +600,15 @@ export default function VillaCanvas({
         orbitControls.enabled = false;
         refreshTargetFov();
         syncRoofVisibility();
+        syncSceneLighting(activeTimeOfDay, true);
         callbacksRef.current.onHUDUpdate({
           currentRoomId: 'lobby',
           currentRoomName: 'لابی ورودی',
           currentRoomPersian: 'لابی ورودی',
           currentRoomArea: 2.5,
           visitedRooms: ['lobby'],
-          collectedKeys: [],
           triggeredSecrets: [],
+          houseFuseOn: true,
           cameraMode: 'walk',
           elapsedSeconds: 0,
           nearbyPrompt: null,
@@ -567,24 +617,23 @@ export default function VillaCanvas({
     };
     callbacksRef.current.onEngineReady(handle);
 
-    // ResizeObserver for crisp viewport sizing & responsive portrait FOV
     const resizeObserver = new ResizeObserver(() => {
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      currentAspect = w / Math.max(1, h);
+      viewW = container.clientWidth || window.innerWidth;
+      viewH = container.clientHeight || window.innerHeight;
+      currentAspect = viewW / Math.max(1, viewH);
       camera.aspect = currentAspect;
       refreshTargetFov();
       camera.fov = targetFov;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(viewW, viewH);
     });
     resizeObserver.observe(container);
 
-    // Animation / Simulation Loop with software-WebGL pacing
     let frameId = 0;
     let disposed = false;
     const clock = new THREE.Clock();
     let hudTimer = 0;
+    let targetTimer = 0;
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -610,7 +659,6 @@ export default function VillaCanvas({
       const elapsed = clock.elapsedTime;
       const phase = phaseRef.current;
 
-      // Reset held inputs when leaving playing & update responsive FOV target
       if (prevPhase !== phase) {
         if (phase === 'playing' && prevPhase === 'title') {
           activeCameraMode = 'walk';
@@ -621,18 +669,21 @@ export default function VillaCanvas({
           keysPressed.clear();
           joystick.x = 0;
           joystick.y = 0;
+          if (currentNearbyItem) {
+            currentNearbyItem = null;
+            callbacksRef.current.onHUDUpdate({ nearbyPrompt: null });
+          }
         }
         prevPhase = phase;
         refreshTargetFov();
       }
 
-      // Smoothly damp camera FOV when switching lens presets or aspect changes
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 10, dt);
         camera.updateProjectionMatrix();
       }
 
-      // Animate doors smoothly
+      // Animate doors & WC privacy curtain smoothly
       for (let i = 0; i < arch.doors.length; i++) {
         const d = arch.doors[i];
         d.currentValue = THREE.MathUtils.damp(d.currentValue, d.targetValue, 9, dt);
@@ -642,12 +693,12 @@ export default function VillaCanvas({
           d.pivot.position.z = d.currentValue;
         }
       }
+      arch.updateCurtain(playerPos.x, playerPos.z, dt);
 
       const nightFactor = TIME_PRESETS[activeTimeOfDay].nightFactor;
       propsCtrl.update(dt, elapsed, nightFactor);
 
       if (phase === 'title') {
-        // Live World Camera Tour around the 3D villa!
         const tourAngle = elapsed * 0.16 + 0.65;
         const dist = currentAspect < 1 ? 15.2 : 13.5;
         camera.position.set(
@@ -660,7 +711,6 @@ export default function VillaCanvas({
         elapsedPlaySeconds += dt;
 
         if (activeCameraMode === 'walk') {
-          // Calculate movement vector from keyboard + virtual touch joystick
           let moveForward = joystick.y;
           let moveRight = joystick.x;
           if (keysPressed.has('KeyW') || keysPressed.has('ArrowUp')) moveForward += 1;
@@ -693,7 +743,6 @@ export default function VillaCanvas({
             }
           }
 
-          // Jump / bob physics
           if (jumpOffset > 0 || verticalVel !== 0) {
             jumpOffset += verticalVel * dt;
             verticalVel -= 12.5 * dt;
@@ -715,26 +764,75 @@ export default function VillaCanvas({
           orbitControls.update();
         }
 
-        // Check Golden Key proximity pickup
-        for (let i = 0; i < GOLDEN_KEYS.length; i++) {
-          const k = GOLDEN_KEYS[i];
-          if (collectedKeySet.has(k.id)) continue;
-          const dist = Math.hypot(playerPos.x - k.x, playerPos.z - k.z);
-          const dy = Math.abs(playerPos.y + 1.0 - k.y);
-          if (dist < 1.05 && dy < 1.45) {
-            propsCtrl.collectKey(k.id);
+        // Strict Proximity + Facing/Looking + Wall Sightline Target Selection (~15Hz)
+        targetTimer += dt;
+        if (targetTimer >= 0.065) {
+          targetTimer = 0;
+          let bestItem: InteractableItem | null = null;
+          if (activeCameraMode === 'walk') {
+            camera.getWorldDirection(_camDir);
+            let bestScore = -Infinity;
+            for (let i = 0; i < interactables.length; i++) {
+              const item = interactables[i];
+              const d = Math.hypot(
+                playerPos.x - item.worldPos.x,
+                playerPos.z - item.worldPos.z
+              );
+              const dy = Math.abs(playerPos.y + 1.15 - item.worldPos.y);
+              if (d >= item.radius || dy >= 1.8) continue;
+
+              // Check player is facing/looking toward object
+              _toObj.subVectors(item.worldPos, camera.position).normalize();
+              const lookDot = _camDir.dot(_toObj);
+              if (lookDot < 0.72) continue;
+
+              // Check line-of-sight is not blocked by opaque walls or closed doors
+              if (!hasLineOfSight(playerPos.x, playerPos.z, item.worldPos.x, item.worldPos.z, colliders, arch.openDoorMap)) {
+                continue;
+              }
+
+              const score = lookDot * 2.0 - d * 0.35;
+              if (score > bestScore) {
+                bestScore = score;
+                bestItem = item;
+              }
+            }
+          }
+
+          const nextId = bestItem ? bestItem.id : null;
+          const prevId = currentNearbyItem ? currentNearbyItem.id : null;
+          if (nextId !== prevId) {
+            currentNearbyItem = bestItem;
+            callbacksRef.current.onHUDUpdate({
+              nearbyPrompt: bestItem
+                ? { id: bestItem.id, label: bestItem.label, actionVerb: bestItem.actionVerb }
+                : null,
+            });
           }
         }
 
-        // Throttled HUD updates (~8Hz) for room detection & nearby interact prompt
+        // Continuously anchor the floating button to the top of the targeted 3D object at 60fps
+        const btnEl = promptBtnElRef.current.current;
+        if (currentNearbyItem && activeCameraMode === 'walk' && btnEl) {
+          const proj = projectAnchorToScreen(currentNearbyItem.anchorPos);
+          if (proj.inFront) {
+            btnEl.style.opacity = '1';
+            btnEl.style.pointerEvents = 'auto';
+            btnEl.style.transform = `translate3d(${proj.x.toFixed(1)}px, ${proj.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+          } else {
+            btnEl.style.opacity = '0';
+            btnEl.style.pointerEvents = 'none';
+          }
+        }
+
+        // Throttled Room Detection HUD Update (~8Hz)
         hudTimer += dt;
         if (hudTimer >= 0.125) {
           hudTimer = 0;
           const room = detectRoom(playerPos.x, playerPos.y, playerPos.z);
           if (room.id !== currentRoomId) {
             currentRoomId = room.id;
-            const isNew = !visitedRoomSet.has(room.id);
-            if (isNew) visitedRoomSet.add(room.id);
+            if (!visitedRoomSet.has(room.id)) visitedRoomSet.add(room.id);
             callbacksRef.current.onHUDUpdate({
               currentRoomId: room.id,
               currentRoomName: room.name,
@@ -746,31 +844,6 @@ export default function VillaCanvas({
           } else {
             callbacksRef.current.onHUDUpdate({
               elapsedSeconds: Math.round(elapsedPlaySeconds),
-            });
-          }
-
-          // Find closest interactable within reach
-          let bestItem: InteractableItem | null = null;
-          let bestDist = Infinity;
-          for (let i = 0; i < interactables.length; i++) {
-            const item = interactables[i];
-            const d = Math.hypot(
-              playerPos.x - item.worldPos.x,
-              playerPos.z - item.worldPos.z
-            );
-            const dy = Math.abs(playerPos.y + 1.1 - item.worldPos.y);
-            if (d < item.radius && dy < 1.8 && d < bestDist) {
-              bestDist = d;
-              bestItem = item;
-            }
-          }
-          const nextNearbyId = bestItem ? bestItem.id : null;
-          if (nextNearbyId !== currentNearbyId) {
-            currentNearbyId = nextNearbyId;
-            callbacksRef.current.onHUDUpdate({
-              nearbyPrompt: bestItem
-                ? { id: bestItem.id, label: bestItem.label, actionVerb: bestItem.actionVerb }
-                : null,
             });
           }
         }

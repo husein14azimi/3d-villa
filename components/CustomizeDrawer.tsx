@@ -1,6 +1,6 @@
 'use client';
 
-import { X, Sun, Sunset, Moon, Sparkles, Check, Maximize2, Minimize2 } from 'lucide-react';
+import { X, Sun, Sunset, Moon, Sparkles, Check, Maximize2, Minimize2, Zap } from 'lucide-react';
 import { VILLA_SECRETS, toPersianDigits } from '@/lib/villa/floorPlan';
 import type { FloorStyle, LensMode, RoofMode, TimeOfDay, WallTone } from '@/lib/villa/types';
 
@@ -8,12 +8,14 @@ interface CustomizeDrawerProps {
   open: boolean;
   lensMode: LensMode;
   timeOfDay: TimeOfDay;
+  houseFuseOn: boolean;
   floorStyle: FloorStyle;
   wallTone: WallTone;
   roofMode: RoofMode;
   triggeredSecrets: string[];
   onSetLensMode: (l: LensMode) => void;
   onSetTimeOfDay: (t: TimeOfDay) => void;
+  onSetHouseFuse: (on: boolean) => void;
   onSetFloorStyle: (f: FloorStyle) => void;
   onSetWallTone: (w: WallTone) => void;
   onSetRoofMode: (r: RoofMode) => void;
@@ -24,12 +26,14 @@ export default function CustomizeDrawer({
   open,
   lensMode,
   timeOfDay,
+  houseFuseOn,
   floorStyle,
   wallTone,
   roofMode,
   triggeredSecrets,
   onSetLensMode,
   onSetTimeOfDay,
+  onSetHouseFuse,
   onSetFloorStyle,
   onSetWallTone,
   onSetRoofMode,
@@ -71,7 +75,7 @@ export default function CustomizeDrawer({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="تنظیمات فضا، لنز و متریال ویلا"
+      aria-label="تنظیمات فضا، فیوز برق و متریال ویلا"
       className="fixed inset-0 z-40 bg-[#0d1015]/75 flex items-end sm:items-center justify-center sm:p-4"
       onClick={onClose}
     >
@@ -95,31 +99,36 @@ export default function CustomizeDrawer({
         </div>
 
         <div className="mt-4 space-y-5">
-          {/* Camera Lens */}
+          {/* Whole-House Lighting Fuse */}
           <div>
             <div className="text-xs font-medium text-[#b5afa2] mb-2">
-              زاویه دید و لنز دوربین
+              فیوز کل برق و چراغ‌های ویلا
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {lenses.map((l) => {
-                const Icon = l.icon;
-                const active = lensMode === l.id;
-                return (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => onSetLensMode(l.id)}
-                    className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#e3b868] text-[#14171c] border-[#f5d287]'
-                        : 'bg-white/5 text-[#e6e0d4] border-white/10 hover:bg-white/10'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{l.label}</span>
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => onSetHouseFuse(true)}
+                className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+                  houseFuseOn
+                    ? 'bg-[#e3b868] text-[#14171c] border-[#f5d287]'
+                    : 'bg-white/5 text-[#e6e0d4] border-white/10 hover:bg-white/10'
+                }`}
+              >
+                <Zap className="w-4 h-4 shrink-0" />
+                <span>برق کل وصل (روشن)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSetHouseFuse(false)}
+                className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+                  !houseFuseOn
+                    ? 'bg-[#e3b868] text-[#14171c] border-[#f5d287]'
+                    : 'bg-white/5 text-[#e6e0d4] border-white/10 hover:bg-white/10'
+                }`}
+              >
+                <Zap className="w-4 h-4 shrink-0 opacity-60" />
+                <span>برق کل قطع (خاموش)</span>
+              </button>
             </div>
           </div>
 
@@ -145,6 +154,34 @@ export default function CustomizeDrawer({
                   >
                     <Icon className="w-4 h-4" />
                     <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Camera Lens */}
+          <div>
+            <div className="text-xs font-medium text-[#b5afa2] mb-2">
+              زاویه دید و لنز دوربین
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {lenses.map((l) => {
+                const Icon = l.icon;
+                const active = lensMode === l.id;
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => onSetLensMode(l.id)}
+                    className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[#e3b868] text-[#14171c] border-[#f5d287]'
+                        : 'bg-white/5 text-[#e6e0d4] border-white/10 hover:bg-white/10'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{l.label}</span>
                   </button>
                 );
               })}
@@ -229,7 +266,7 @@ export default function CustomizeDrawer({
             </div>
           </div>
 
-          {/* Interactive Villa Secrets Checklist */}
+          {/* Interactive Villa Experiences Checklist */}
           <div className="pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-xs text-[#b5afa2] mb-2">
               <span>تجربه‌های تعاملی ویلا</span>

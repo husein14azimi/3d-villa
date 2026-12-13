@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ROOMS,
-  GOLDEN_KEYS,
   VILLA_SECRETS,
   DISCOVERABLE_GROUND_ROOMS,
   PLAYER_RADIUS,
@@ -10,12 +9,13 @@ import {
   computeResponsiveFov,
   detectRoom,
   getFloorHeightAt,
+  hasLineOfSight,
   resolveMovement,
   calculateDiscoveryScore,
   toPersianDigits,
 } from './floorPlan.ts';
 
-test('detectRoom accurately resolves all single-story plan zones and garden', () => {
+test('detectRoom resolves all hallway-free ground floor zones and South garden', () => {
   assert.equal(detectRoom(-4.0, 0, 4.0).id, 'lobby');
   assert.equal(detectRoom(-3.95, 0, 2.55).id, 'stairs');
   assert.equal(detectRoom(-1.05, 0, 3.05).id, 'living');
@@ -24,9 +24,9 @@ test('detectRoom accurately resolves all single-story plan zones and garden', ()
   assert.equal(detectRoom(0.0, 0, -4.0).id, 'atrium');
   assert.equal(detectRoom(-0.82, 0, -1.25).id, 'wc');
   assert.equal(detectRoom(-3.5, 0, -3.5).id, 'bedroom');
+  assert.equal(detectRoom(-1.2, 0, -3.5).id, 'bedroom'); // expanded bedroom without hallway
   assert.equal(detectRoom(0.0, 0, -2.5).id, 'bathroom');
   assert.equal(detectRoom(0, 0, 7.5).id, 'garden');
-  assert.equal(ROOMS.some((r) => (r.id as string) === 'mezzanine'), false);
 });
 
 test('every room spawn coordinate sits cleanly outside solid colliders', () => {
@@ -49,55 +49,67 @@ test('every room spawn coordinate sits cleanly outside solid colliders', () => {
   }
 });
 
-test('villa keeps single-story floor height and blocks walking onto decorative staircase', () => {
-  assert.equal(getFloorHeightAt(-1.0, 2.0), 0);
-  assert.equal(getFloorHeightAt(-3.5, -3.5), 0);
-  assert.equal(getFloorHeightAt(0, 7.5), -0.06);
-
+test('bathroom #8 is en-suite inside bedroom #7 and WC curtain has no door blocker', () => {
   const colliders = buildVillaColliders();
-  const atFoot = { x: -3.95, y: 0, z: 2.55 };
-  const tryClimb = resolveMovement(atFoot, 0, -0.6, colliders, {});
-  assert.equal(tryClimb.y, 0);
-  assert.ok(tryClimb.z >= 2.25, `Expected decorative stairs to block climbing past z=2.25, got ${tryClimb.z}`);
-});
+  let pos = { x: -1.97, y: 0, z: -0.9 }; // North living hall right beside adjacent Bedroom & WC doors
+  const openDoors = { bedroom_door: true, bathroom_door: true };
 
-test('player can walk unobstructed from Living Hall straight through Bedroom Door into Bedroom 7', () => {
-  const colliders = buildVillaColliders();
-  let pos = { x: -2.55, y: 0, z: 0.1 }; // North Living Hall approaching Bedroom corridor
-  const openDoors = { bedroom_door: true };
-
-  // Walk straight North along x = -2.55 into Bedroom 7
-  for (let step = 0; step < 30; step++) {
+  // Walk straight North into Bedroom 7
+  for (let i = 0; i < 16; i++) {
     pos = resolveMovement(pos, 0, -0.1, colliders, openDoors);
   }
-
-  assert.ok(
-    pos.z <= -2.5,
-    `Expected unobstructed walk through bedroom entrance into bedroom (z <= -2.5), stopped at z=${pos.z.toFixed(2)}`
-  );
   assert.equal(detectRoom(pos.x, pos.y, pos.z).id, 'bedroom');
+
+  // From inside Bedroom 7, walk East through Bathroom door into En-suite Bathroom 8
+  for (let i = 0; i < 20; i++) {
+    pos = resolveMovement(pos, 0.1, 0, colliders, openDoors);
+  }
+  assert.equal(detectRoom(pos.x, pos.y, pos.z).id, 'bathroom');
+
+  // Inside WC 6, walk seamlessly through the inner privacy curtain (x = -0.15, z = -1.26)
+  let wcPos = { x: -0.8, y: 0, z: -1.26 };
+  for (let i = 0; i < 14; i++) {
+    wcPos = resolveMovement(wcPos, 0.1, 0, colliders, {});
+  }
+  assert.ok(wcPos.x > 0.4, `Expected unobstructed walk through WC curtain, stopped at x=${wcPos.x.toFixed(2)}`);
 });
 
-test('resolveMovement blocks closed doors and lets player pass when door opens', () => {
+test('furniture and tables allow ghost passthrough while walls, stairs, and pool block', () => {
   const colliders = buildVillaColliders();
-  const start = { x: -4.0, y: 0, z: 4.55 };
+  // Walk right through Living coffee table (-1.05, 2.1) & sofas
+  let pos = { x: -2.4, y: 0, z: 2.1 };
+  for (let i = 0; i < 26; i++) {
+    pos = resolveMovement(pos, 0.1, 0, colliders, {});
+  }
+  assert.ok(pos.x > 0.1, `Expected ghost passthrough over furniture/tables, stopped at x=${pos.x.toFixed(2)}`);
 
-  const blocked = resolveMovement(start, 0, 0.5, colliders, { front_door: false });
-  assert.equal(blocked.z, start.z);
+  // Decorative stairs still block
+  const atFoot = { x: -3.95, y: 0, z: 2.55 };
+  const tryClimb = resolveMovement(atFoot, 0, -0.6, colliders, {});
+  assert.equal(getFloorHeightAt(-1.0, 2.0), 0);
+  assert.ok(tryClimb.z >= 2.25);
 
-  const passed = resolveMovement(start, 0, 0.5, colliders, { front_door: true });
-  assert.ok(passed.z > start.z);
+  // South front pool water blocks walking into pool basin
+  const poolEdge = { x: 1.0, y: -0.06, z: 6.35 };
+  const intoPool = resolveMovement(poolEdge, 0, 0.6, colliders, {});
+  assert.ok(intoPool.z <= 6.65);
 });
 
-test('discovery score calculates percentage and Persian architectural rank accurately', () => {
-  assert.equal(GOLDEN_KEYS.length, 10);
+test('hasLineOfSight respects opaque walls & closed doors but passes open doors and glass', () => {
+  const colliders = buildVillaColliders();
+  assert.equal(hasLineOfSight(-1.0, 2.0, 1.0, 8.0, colliders, {}), true); // South panoramic glass
+  assert.equal(hasLineOfSight(-1.5, -2.55, 0.5, -2.55, colliders, { bathroom_door: false }), false);
+  assert.equal(hasLineOfSight(-1.5, -2.55, 0.5, -2.55, colliders, { bathroom_door: true }), true);
+});
+
+test('discovery score calculates percentage and Persian rank without keys', () => {
   assert.equal(DISCOVERABLE_GROUND_ROOMS.length, 9);
   assert.equal(VILLA_SECRETS.length, 8);
-  assert.deepEqual(calculateDiscoveryScore(0, 0, 0), {
+  assert.deepEqual(calculateDiscoveryScore(0, 0), {
     percentage: 0,
     rank: 'میهمان تازه‌وارد',
   });
-  assert.deepEqual(calculateDiscoveryScore(10, 9, 8), {
+  assert.deepEqual(calculateDiscoveryScore(9, 8), {
     percentage: 100,
     rank: 'معمار ارشد ویلا',
   });

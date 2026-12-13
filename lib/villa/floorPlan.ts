@@ -31,17 +31,8 @@ export interface ColliderBox {
   maxZ: number;
   minY: number;
   maxY: number;
-  doorId?: string; // If linked to an interactive door, collider disables when door is open
-}
-
-export interface GoldenKeySpec {
-  id: string;
-  roomId: RoomId;
-  title: string;
-  hint: string;
-  x: number;
-  y: number;
-  z: number;
+  doorId?: string;
+  blocksSight?: boolean;
 }
 
 export interface SecretSpec {
@@ -90,7 +81,7 @@ export const ROOMS: RoomDefinition[] = [
     name: 'لابی ورودی',
     persianName: 'لابی ورودی',
     areaSqm: 2.5,
-    description: 'ورودی جنوب غربی با درب چوب بلوط و صفحه کلید هوشمند.',
+    description: 'ورودی جنوب غربی با درب چوب بلوط، جعبه فیوز کل برق و آینه برنجی.',
     spawn: { x: -3.95, y: 0, z: 3.9, yaw: -Math.PI * 0.22 },
     bounds: { minX: -5.0, maxX: -3.05, minZ: 2.95, maxZ: 5.0 },
     mapRect: { x: 0, y: 78, w: 24, h: 22 },
@@ -114,8 +105,8 @@ export const ROOMS: RoomDefinition[] = [
     name: 'نشیمن اصلی',
     persianName: 'نشیمن',
     areaSqm: 27.0,
-    description: 'فضای نشیمن صمیمی با فرش ایرانی، میز تخته نرد و گرامافون وینیل.',
-    spawn: { x: -1.05, y: 0, z: 4.25, yaw: 0 },
+    description: 'فضای نشیمن رو به استخر جلویی با فرش ایرانی، سماور برنجی و گرامافون وینیل.',
+    spawn: { x: -1.05, y: 0, z: 4.15, yaw: Math.PI },
     bounds: { minX: -3.05, maxX: 1.15, minZ: -0.65, maxZ: 5.0 },
     mapRect: { x: 24, y: 44, w: 37, h: 56 },
     accentColor: '#0f766e',
@@ -126,7 +117,7 @@ export const ROOMS: RoomDefinition[] = [
     name: 'سالن پذیرایی',
     persianName: 'پذیرایی',
     areaSqm: 20.0,
-    description: 'پذیرایی شرقی با پنجره‌های قدی رو به جنوب و تلویزیون هوشمند ۶۵ اینچ.',
+    description: 'پذیرایی شرقی با پنجره قدی رو به استخر و تلویزیون هوشمند ۶۵ اینچ.',
     spawn: { x: 2.35, y: 0, z: 1.25, yaw: -Math.PI * 0.35 },
     bounds: { minX: 1.15, maxX: 5.0, minZ: -0.65, maxZ: 5.0 },
     mapRect: { x: 61, y: 44, w: 39, h: 56 },
@@ -162,8 +153,8 @@ export const ROOMS: RoomDefinition[] = [
     name: 'سرویس بهداشتی میهمان',
     persianName: 'توالت و روشویی',
     areaSqm: 3.0,
-    description: 'فضای روشویی کاشی‌کاری‌شده به همراه سرویس فرنگی و ایرانی.',
-    spawn: { x: -0.82, y: 0, z: -1.25, yaw: -Math.PI * 0.5 },
+    description: 'فضای روشویی آینه‌دار با پرده حریم داخلی به سمت سرویس فرنگی و ایرانی.',
+    spawn: { x: -0.9, y: 0, z: -1.28, yaw: -Math.PI * 0.5 },
     bounds: { minX: -1.45, maxX: 1.15, minZ: -1.85, maxZ: -0.65 },
     mapRect: { x: 35, y: 31, w: 26, h: 13 },
     accentColor: '#6d28d9',
@@ -171,22 +162,22 @@ export const ROOMS: RoomDefinition[] = [
   {
     id: 'bedroom',
     code: '۷',
-    name: 'اتاق خواب میهمان',
-    persianName: 'خواب میهمان',
-    areaSqm: 11.0,
-    description: 'اتاق خواب آرام شمال غربی با تخت دونفره، چراغ خواب و کمد بلوط.',
-    spawn: { x: -2.6, y: 0, z: -2.75, yaw: Math.PI * 0.25 },
-    bounds: { minX: -5.0, maxX: -2.05, minZ: -5.0, maxZ: -1.85 },
-    mapRect: { x: 0, y: 0, w: 29, h: 31 },
+    name: 'اتاق خواب مستر',
+    persianName: 'اتاق خواب',
+    areaSqm: 14.0,
+    description: 'اتاق خواب متصل به حمام اختصاصی و نورگیر شیشه‌ای با تخت دونفره و کمد بلوط.',
+    spawn: { x: -2.0, y: 0, z: -2.75, yaw: Math.PI * 0.2 },
+    bounds: { minX: -5.0, maxX: -0.75, minZ: -5.0, maxZ: -1.85 },
+    mapRect: { x: 0, y: 0, w: 41, h: 31 },
     accentColor: '#4338ca',
   },
   {
     id: 'bathroom',
     code: '۸',
-    name: 'حمام کامل',
-    persianName: 'سرویس',
+    name: 'حمام اختصاصی',
+    persianName: 'حمام',
     areaSqm: 2.6,
-    description: 'دوش بارانی شیشه‌ای، روشویی معلق و آینه دایره‌ای نورپردازی‌شده.',
+    description: 'حمام داخل اتاق خواب با دوش بارانی شیشه‌ای، روشویی معلق و آینه انعکاسی.',
     spawn: { x: -0.15, y: 0, z: -2.55, yaw: -Math.PI * 0.4 },
     bounds: { minX: -0.75, maxX: 1.15, minZ: -3.2, maxZ: -1.85 },
     mapRect: { x: 41, y: 19, w: 20, h: 12 },
@@ -195,11 +186,11 @@ export const ROOMS: RoomDefinition[] = [
   {
     id: 'garden',
     code: 'ح',
-    name: 'حیاط و محوطه استخر',
+    name: 'حیاط جلویی و استخر',
     persianName: 'حیاط و استخر',
     areaSqm: 96.0,
-    description: 'باغ مدیترانه‌ای با استخر، درختان سرو، تخت آفتاب‌گیر و باربیکیو.',
-    spawn: { x: -4.0, y: 0, z: 7.4, yaw: 0 },
+    description: 'محوطه جنوبی روبه‌روی پنجره قدی نشیمن با استخر، تخت آفتاب‌گیر و باربیکیو.',
+    spawn: { x: -2.3, y: 0, z: 6.0, yaw: -Math.PI * 0.78 },
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
     mapRect: { x: 0, y: 100, w: 100, h: 14 },
     accentColor: '#059669',
@@ -218,33 +209,21 @@ export const DISCOVERABLE_GROUND_ROOMS: RoomId[] = [
   'bathroom',
 ];
 
-export const GOLDEN_KEYS: GoldenKeySpec[] = [
-  { id: 'key_lobby', roomId: 'lobby', title: 'کلید آستانه', hint: 'کنار نیمکت چوبی لابی و درب ورودی.', x: -4.45, y: 1.05, z: 3.35 },
-  { id: 'key_stairs', roomId: 'stairs', title: 'کلید پله خمیده', hint: 'پایین پله تزئینی چوب بلوط.', x: -4.05, y: 0.98, z: 2.58 },
-  { id: 'key_living', roomId: 'living', title: 'کلید نشیمن', hint: 'کنار میز گرامافون در بخش نشیمن.', x: -2.65, y: 0.98, z: 3.95 },
-  { id: 'key_formal', roomId: 'formal', title: 'کلید سالن پذیرایی', hint: 'روبه‌روی پنجره قدی جنوبی پذیرایی.', x: 4.15, y: 0.95, z: 4.15 },
-  { id: 'key_kitchen', roomId: 'kitchen', title: 'کلید اسپرسو', hint: 'روی کانتر مرمری صبحانه‌خوری آشپزخانه.', x: 3.55, y: 1.15, z: -1.85 },
-  { id: 'key_atrium', roomId: 'atrium', title: 'کلید باغ زیتون', hint: 'درون نورگیر شیشه‌ای کنار آبنمای سنگی.', x: 0.58, y: 0.95, z: -4.35 },
-  { id: 'key_bedroom', roomId: 'bedroom', title: 'کلید خواب آرام', hint: 'روی پاتختی اتاق خواب شمال غربی.', x: -4.45, y: 0.85, z: -4.55 },
-  { id: 'key_bathroom', roomId: 'bathroom', title: 'کلید باران', hint: 'روی پیشخوان روشویی حمام کامل.', x: -0.35, y: 1.05, z: -2.1 },
-  { id: 'key_wc', roomId: 'wc', title: 'کلید کاشی', hint: 'در فضای روشویی سرویس بهداشتی میهمان.', x: -0.85, y: 1.05, z: -1.52 },
-  { id: 'key_garden', roomId: 'garden', title: 'کلید کنار استخر', hint: 'بیرون روی عرشه سنگی استخر جنوب شرقی.', x: 6.4, y: 0.95, z: 2.2 },
-];
-
 export const VILLA_SECRETS: SecretSpec[] = [
+  { id: 'house_fuse', roomId: 'lobby', title: 'قطع و وصل فیوز کل برق ویلا' },
   { id: 'tv_channel', roomId: 'formal', title: 'تغییر شبکه تلویزیون هوشمند' },
   { id: 'vinyl_play', roomId: 'living', title: 'پخش صفحه گرامافون وینیل' },
-  { id: 'dice_roll', roomId: 'living', title: 'انداختن تاس تخته نرد' },
   { id: 'stove_ignite', roomId: 'kitchen', title: 'روشن کردن اجاق گاز' },
   { id: 'espresso_brew', roomId: 'kitchen', title: 'دم کردن اسپرسو تازه' },
-  { id: 'fridge_open', roomId: 'kitchen', title: 'نگاه به داخل یخچال' },
+  { id: 'fridge_open', roomId: 'kitchen', title: 'باز کردن یخچال استیل' },
   { id: 'atrium_fountain', roomId: 'atrium', title: 'روشن کردن آبنمای نورگیر' },
   { id: 'shower_toggle', roomId: 'bathroom', title: 'باز کردن دوش بارانی' },
 ];
 
 /**
- * Static AABB colliders for walls, the non-walkable staircase sculpture, and major solid furniture.
- * All doorways & interior hallways provide wide (>= 0.95m - 1.6m) unobstructed clearances.
+ * Static AABB colliders for structural walls, doors, non-walkable staircase sculpture,
+ * and exterior swimming pool basin. Interior furniture and tables use ghost passthrough
+ * so they never obstruct movement.
  */
 export function buildVillaColliders(): ColliderBox[] {
   const c: ColliderBox[] = [];
@@ -256,97 +235,120 @@ export function buildVillaColliders(): ColliderBox[] {
     maxZ: number,
     minY = 0,
     maxY = WALL_HEIGHT,
-    doorId?: string
+    doorId?: string,
+    blocksSight = true
   ) => {
-    c.push({ id, minX, maxX, minZ, maxZ, minY, maxY, doorId });
+    c.push({ id, minX, maxX, minZ, maxZ, minY, maxY, doorId, blocksSight });
   };
 
-  // --- EXTERIOR WALLS (10x10m perimeter at +-4.9 to +-5.1) ---
+  // --- EXTERIOR WALLS (10x10m perimeter) ---
   add('ext_north', -5.1, 5.1, -5.1, -4.85);
   add('ext_west', -5.1, -4.85, -5.1, 5.1);
   add('ext_east', 4.85, 5.1, -5.1, 5.1);
-  // South wall (split around wide Front Entrance Doorway x: -4.58..-3.48 -> 1.10m clear)
+  // South wall (split around wide Front Entrance Doorway x: -4.58..-3.48)
   add('ext_south_w', -5.1, -4.58, 4.85, 5.1);
-  add('ext_south_main', -3.48, 5.1, 4.85, 5.1);
-  add('door_front', -4.58, -3.48, 4.85, 5.1, 0, 2.3, 'front_door');
+  // Panoramic South glass wall lets you see outside clearly (does not block sight!)
+  add('ext_south_main', -3.48, 5.1, 4.85, 5.1, 0, WALL_HEIGHT, undefined, false);
+  add('door_front', -4.58, -3.48, 4.85, 5.1, 0, 2.3, 'front_door', true);
 
-  // --- INTERIOR WALLS (Wide Hallways & Unobstructed Bedroom Entrance) ---
-  // Bedroom 7 South wall: x -5.0..-2.05, wide unobstructed doorway at x: -3.02..-2.08 (0.94m clear)
-  add('bed_south_w', -5.0, -3.02, -1.92, -1.78);
-  add('door_bedroom', -3.02, -2.08, -1.92, -1.78, 0, 2.3, 'bedroom_door');
-  // Bedroom 7 East wall: x -2.12..-1.98, z -5.0..-1.85 (leaves 1.23m wide corridor to Atrium/Bath!)
-  add('bed_east', -2.12, -1.98, -5.0, -1.85);
+  // --- INTERIOR WALLS (No Hallway: Bedroom #7 encloses East up to Atrium & En-suite Bath #8) ---
+  // Bedroom 7 South wall: x -5.0..-1.38 with Bedroom Door right next to WC at x: -2.42..-1.52
+  add('bed_south_w', -5.0, -2.42, -1.92, -1.78);
+  add('door_bedroom', -2.42, -1.52, -1.92, -1.78, 0, 2.3, 'bedroom_door', true);
+  add('bed_south_post', -1.52, -1.38, -1.92, -1.78);
 
-  // Atrium 5 West glass wall: x -0.82..-0.68, z -5.0..-3.20 with wide sliding door z: -4.60..-3.50 (1.10m clear)
-  add('atrium_west_n', -0.82, -0.68, -5.0, -4.6);
-  add('atrium_west_s', -0.82, -0.68, -3.5, -3.2);
-  add('door_atrium', -0.82, -0.68, -4.6, -3.5, 0, 2.3, 'atrium_door');
-  // Atrium 5 South wall (shared with Bath 8): z -3.27..-3.13, x -0.75..1.15
+  // Atrium 5 West glass wall (separating Bedroom 7 from Atrium 5, sliding glass door z: -4.60..-3.50)
+  add('atrium_west_n', -0.82, -0.68, -5.0, -4.6, 0, WALL_HEIGHT, undefined, false);
+  add('atrium_west_s', -0.82, -0.68, -3.5, -3.2, 0, WALL_HEIGHT, undefined, false);
+  add('door_atrium', -0.82, -0.68, -4.6, -3.5, 0, 2.3, 'atrium_door', false);
+  // Atrium 5 South wall (shared with Bath 8)
   add('atrium_south', -0.75, 1.15, -3.27, -3.13);
-  // Core East Wall (Atrium 5 + Bath 8 + WC 6 shared with Kitchen 4): x 1.08..1.22, z -5.0..-0.65
-  add('core_east_wall', 1.08, 1.22, -5.0, -0.65);
+  // Core East Wall (Atrium glass + Bath 8 + WC 6 shared with Kitchen 4)
+  add('core_east_atrium', 1.08, 1.22, -5.0, -3.2, 0, WALL_HEIGHT, undefined, false);
+  add('core_east_wall', 1.08, 1.22, -3.2, -0.65);
 
-  // Bath 8 West wall: x -0.82..-0.68, z -3.20..-1.85 with wide doorway z: -3.02..-2.08 (0.94m clear)
+  // En-suite Bath 8 West wall (opens directly inside Bedroom 7 at z: -3.02..-2.08!)
   add('bath_west_n', -0.82, -0.68, -3.2, -3.02);
   add('bath_west_s', -0.82, -0.68, -2.08, -1.85);
-  add('door_bathroom', -0.82, -0.68, -3.02, -2.08, 0, 2.3, 'bathroom_door');
-  // Bath 8 South wall (shared with WC 6): z -1.92..-1.78, x -0.75..1.15
+  add('door_bathroom', -0.82, -0.68, -3.02, -2.08, 0, 2.3, 'bathroom_door', true);
+  // Bath 8 South wall (shared with WC 6)
   add('bath_south', -0.75, 1.15, -1.92, -1.78);
 
-  // WC 6 North wall (anteroom entry from central corridor at x: -1.38..-0.48 -> 0.90m clear)
-  //Note: x = -2.05..-1.45 is completely open North-South corridor straight to Bedroom Door & Atrium!
-  add('wc_north_e', -0.48, -0.15, -1.92, -1.78);
-  add('door_wc_outer', -1.38, -0.48, -1.92, -1.78, 0, 2.3, 'wc_outer_door');
-  // WC 6 West wall: x -1.52..-1.38, z -1.85..-0.65
-  add('wc_west', -1.52, -1.38, -1.85, -0.65);
-  // WC 6 South wall: z -0.75..-0.60, x -1.45..1.15
+  // WC 6 North wall (solid wall shared with Bedroom 7 & Bath 8)
+  add('wc_north', -1.45, -0.75, -1.92, -1.78);
+  // WC 6 West wall with WC Outer Door right next to Bedroom Door (z: -1.72..-0.86 -> 0.86m clear)
+  add('wc_west_n', -1.52, -1.38, -1.85, -1.72);
+  add('door_wc_outer', -1.52, -1.38, -1.72, -0.86, 0, 2.3, 'wc_outer_door', true);
+  add('wc_west_s', -1.52, -1.38, -0.86, -0.65);
+  // WC 6 South wall
   add('wc_south', -1.45, 1.15, -0.75, -0.6);
-  // WC 6 Inner partition (x -0.22..-0.08, doorway z: -1.68..-0.85 -> 0.83m clear)
+  // WC 6 Inner partition nibs (curtain spans z: -1.68..-0.84 with ZERO door/collider!)
   add('wc_inner_n', -0.22, -0.08, -1.85, -1.68);
-  add('wc_inner_s', -0.22, -0.08, -0.85, -0.65);
-  add('door_wc_inner', -0.22, -0.08, -1.68, -0.85, 0, 2.3, 'wc_inner_door');
+  add('wc_inner_s', -0.22, -0.08, -0.84, -0.65);
 
-  // Non-interactive Decorative Curved Staircase Body (Zone 2) + Wood Screen ("دید کور")
-  // Positioned strictly west of x = -3.08 so the 1.63m corridor to Bedroom 7 & Atrium is wide open!
-  add('stairs_sculpture', -5.0, -3.14, -1.7, 2.25, 0, WALL_HEIGHT);
-  add('decor_screen', -3.16, -3.02, -1.65, -0.62, 0, 2.75);
+  // Decorative Curved Staircase Sculpture (Zone 2) + Wood Screen ("دید کور")
+  add('stairs_sculpture', -5.0, -3.14, -1.7, 2.25, 0, WALL_HEIGHT, undefined, false);
+  add('decor_screen', -3.16, -3.02, -1.65, -0.62, 0, 2.75, undefined, false);
 
-  // --- MAJOR SOLID FURNITURE COLLIDERS (generous >= 1.0m walking lanes!) ---
-  // Bedroom double bed (tucked west) & wardrobe (clear of bedroom doorway)
-  add('bed_body', -4.85, -3.22, -4.45, -3.05, 0, 0.9);
-  add('bed_wardrobe', -4.85, -3.38, -2.4, -1.92, 0, 2.2);
-
-  // Living coffee table + sofas (shifted slightly east & compact for wide perimeter lanes!)
-  add('living_table', -1.42, -0.68, 1.62, 2.58, 0, 0.6);
-  add('living_sofa_l', -2.35, -1.72, 1.25, 2.95, 0, 0.85);
-  add('living_sofa_r', -0.38, 0.25, 1.25, 2.95, 0, 0.85);
-  add('living_armchair_nw', -1.68, -1.1, 0.45, 1.0, 0, 0.85);
-  add('living_armchair_ne', -1.0, -0.42, 0.45, 1.0, 0, 0.85);
-  add('living_armchair_sw', -1.68, -1.1, 3.2, 3.75, 0, 0.85);
-  add('living_armchair_se', -1.0, -0.42, 3.2, 3.75, 0, 0.85);
-
-  // Formal Reception (+3) coffee table + sofas (1.10m central avenue from Living Hall!)
-  add('formal_table', 2.75, 3.45, 1.62, 2.58, 0, 0.6);
-  add('formal_sofa_l', 1.38, 1.98, 1.25, 2.95, 0, 0.85);
-  add('formal_armchair_nw', 2.45, 3.03, 0.45, 1.0, 0, 0.85);
-  add('formal_armchair_ne', 3.17, 3.75, 0.45, 1.0, 0, 0.85);
-  add('formal_armchair_sw', 2.45, 3.03, 3.2, 3.75, 0, 0.85);
-  add('formal_armchair_se', 3.17, 3.75, 3.2, 3.75, 0, 0.85);
-  add('tv_console', 4.48, 4.88, 0.95, 3.25, 0, 0.9);
-
-  // Kitchen counters, fridge & peninsula (wide 1.13m entrance between x=1.22 and x=2.35!)
-  add('kitchen_north_counter', 1.22, 4.85, -4.85, -4.22, 0, 1.0);
-  add('kitchen_east_counter', 4.2, 4.85, -4.22, -2.3, 0, 2.1);
-  add('kitchen_peninsula', 2.35, 4.85, -2.05, -1.05, 0, 1.0);
-
-  // Atrium olive tree planter & stone fountain (clear 0.95m entry pad inside sliding door!)
-  add('atrium_fountain', 0.35, 0.98, -4.75, -4.08, 0, 1.2);
-  add('atrium_tree', -0.25, 0.25, -4.75, -4.22, 0, 2.5);
-
-  // Garden pool basin wall/rim
-  add('garden_pool_water', 6.8, 10.6, -2.0, 3.6, -0.5, 0.35);
+  // South Front Swimming Pool Basin (visible directly through Living & Reception glass!)
+  add('garden_pool_water', -1.65, 3.65, 6.65, 9.95, -0.5, 0.35, undefined, false);
 
   return c;
+}
+
+/**
+ * Checks 2D line-of-sight between player camera and an object against solid opaque walls & closed doors.
+ */
+export function hasLineOfSight(
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+  colliders: ColliderBox[],
+  openDoors: Record<string, boolean>
+): boolean {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const lenSq = dx * dx + dz * dz;
+  if (lenSq < 0.0001) return true;
+
+  for (let i = 0; i < colliders.length; i++) {
+    const box = colliders[i];
+    if (!box.blocksSight) continue;
+    if (box.doorId && openDoors[box.doorId]) continue;
+
+    // Slab intersection on [0.02, 0.96] so points flush with a wall face don't self-occlude
+    let tMin = 0.02;
+    let tMax = 0.96;
+
+    if (Math.abs(dx) < 1e-6) {
+      if (ax < box.minX || ax > box.maxX) continue;
+    } else {
+      const invDx = 1 / dx;
+      let t1 = (box.minX - ax) * invDx;
+      let t2 = (box.maxX - ax) * invDx;
+      if (t1 > t2) [t1, t2] = [t2, t1];
+      tMin = Math.max(tMin, t1);
+      tMax = Math.min(tMax, t2);
+      if (tMin > tMax) continue;
+    }
+
+    if (Math.abs(dz) < 1e-6) {
+      if (az < box.minZ || az > box.maxZ) continue;
+    } else {
+      const invDz = 1 / dz;
+      let t1 = (box.minZ - az) * invDz;
+      let t2 = (box.maxZ - az) * invDz;
+      if (t1 > t2) [t1, t2] = [t2, t1];
+      tMin = Math.max(tMin, t1);
+      tMax = Math.min(tMax, t2);
+      if (tMin > tMax) continue;
+    }
+
+    if (tMin <= tMax) return false;
+  }
+
+  return true;
 }
 
 /**
@@ -414,17 +416,15 @@ export function resolveMovement(
  * Determines which architectural ground-floor zone the player is currently standing in.
  */
 export function detectRoom(x: number, _y: number, z: number): RoomDefinition {
-  // Outside the 10x10 villa walls -> garden
   if (x < -5.05 || x > 5.05 || z < -5.05 || z > 5.05) {
     return ROOMS.find((r) => r.id === 'garden')!;
   }
 
-  // Check indoor rooms in priority order (smaller/specific rooms before larger open hall)
   const priorityOrder: RoomId[] = [
     'lobby',
-    'bedroom',
     'atrium',
     'bathroom',
+    'bedroom',
     'wc',
     'kitchen',
     'stairs',
@@ -448,12 +448,11 @@ export function detectRoom(x: number, _y: number, z: number): RoomDefinition {
 }
 
 export function calculateDiscoveryScore(
-  keysCollected: number,
   roomsVisited: number,
   secretsTriggered: number
 ): { percentage: number; rank: string } {
-  const total = GOLDEN_KEYS.length + DISCOVERABLE_GROUND_ROOMS.length + VILLA_SECRETS.length;
-  const done = keysCollected + roomsVisited + secretsTriggered;
+  const total = DISCOVERABLE_GROUND_ROOMS.length + VILLA_SECRETS.length;
+  const done = roomsVisited + secretsTriggered;
   const percentage = Math.min(100, Math.round((done / total) * 100));
 
   let rank = 'میهمان تازه‌وارد';

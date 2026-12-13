@@ -1,5 +1,5 @@
 /**
- * Zero-dependency Web Audio API procedural sound effects for Villa Khane 3D.
+ * Zero-dependency Web Audio API procedural sound effects for Villa.
  */
 class VillaAudioEngine {
   private ctx: AudioContext | null = null;
@@ -108,26 +108,7 @@ class VillaAudioEngine {
     noise.start(now);
   }
 
-  playDiceRoll() {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    [0, 0.06, 0.13, 0.22].forEach((delay, idx) => {
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(280 + idx * 55 + Math.random() * 60, now);
-      osc.frequency.exponentialRampToValueAtTime(90, now + 0.035);
-      gain.gain.setValueAtTime(0.055 * (1 - idx * 0.15), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.045);
-    });
-  }
-
-  playKeyPickup() {
+  playChime() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const notes = [523.25, 659.25, 783.99, 1046.5];
@@ -143,25 +124,6 @@ class VillaAudioEngine {
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.3);
-    });
-  }
-
-  playVictoryFanfare() {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const chord = [392.0, 493.88, 587.33, 783.99, 987.77];
-    chord.forEach((freq, i) => {
-      const now = ctx.currentTime + i * 0.09;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.68);
     });
   }
 
