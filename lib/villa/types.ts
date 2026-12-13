@@ -3,6 +3,7 @@ import type { RoomId } from './floorPlan';
 
 export type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 export type CameraMode = 'walk' | 'dollhouse';
+export type LensMode = 'normal' | 'wide';
 export type TimeOfDay = 'morning' | 'golden' | 'twilight' | 'night';
 export type FloorStyle = 'oak' | 'marble' | 'terrazzo';
 export type WallTone = 'limestone' | 'sage' | 'slate';
@@ -32,6 +33,7 @@ export interface VillaHUDState {
   lastToast: string | null;
   toastNonce: number;
   cameraMode: CameraMode;
+  lensMode: LensMode;
   timeOfDay: TimeOfDay;
   floorStyle: FloorStyle;
   wallTone: WallTone;
@@ -42,6 +44,7 @@ export interface VillaHUDState {
 export interface VillaEngineHandle {
   teleportToRoom: (roomId: RoomId) => void;
   setCameraMode: (mode: CameraMode) => void;
+  setLensMode: (mode: LensMode) => void;
   setTimeOfDay: (time: TimeOfDay) => void;
   setFloorStyle: (style: FloorStyle) => void;
   setWallTone: (tone: WallTone) => void;

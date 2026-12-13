@@ -14,7 +14,7 @@ import type {
 
 const INITIAL_HUD: VillaHUDState = {
   currentRoomId: 'lobby',
-  currentRoomName: 'Entrance Lobby',
+  currentRoomName: 'لابی ورودی',
   currentRoomPersian: 'لابی ورودی',
   currentRoomArea: 2.5,
   visitedRooms: ['lobby'],
@@ -24,6 +24,7 @@ const INITIAL_HUD: VillaHUDState = {
   lastToast: null,
   toastNonce: 0,
   cameraMode: 'walk',
+  lensMode: 'normal',
   timeOfDay: 'golden',
   floorStyle: 'oak',
   wallTone: 'limestone',
@@ -152,6 +153,10 @@ export default function VillaApp() {
           const next = hud.cameraMode === 'walk' ? 'dollhouse' : 'walk';
           engineRef.current?.setCameraMode(next);
         }}
+        onToggleLensMode={() => {
+          const next = hud.lensMode === 'normal' ? 'wide' : 'normal';
+          engineRef.current?.setLensMode(next);
+        }}
         onOpenMap={() => {
           setCustomizeOpen(false);
           setMapOpen(true);
@@ -177,11 +182,13 @@ export default function VillaApp() {
 
       <CustomizeDrawer
         open={customizeOpen}
+        lensMode={hud.lensMode}
         timeOfDay={hud.timeOfDay}
         floorStyle={hud.floorStyle}
         wallTone={hud.wallTone}
         roofMode={hud.roofMode}
         triggeredSecrets={hud.triggeredSecrets}
+        onSetLensMode={(l) => engineRef.current?.setLensMode(l)}
         onSetTimeOfDay={(t) => engineRef.current?.setTimeOfDay(t)}
         onSetFloorStyle={(f) => engineRef.current?.setFloorStyle(f)}
         onSetWallTone={(w) => engineRef.current?.setWallTone(w)}

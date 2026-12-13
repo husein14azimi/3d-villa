@@ -381,9 +381,9 @@ export function drawTVChannel(
       ctx.quadraticCurveTo(fx + sway, h * 0.8 - fh, fx + 18, h * 0.8);
       ctx.fill();
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('CH 01 · HEARTH FIRE', 14, 22);
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.font = 'bold 13px Vazirmatn, sans-serif';
+    ctx.fillText('شبکه ۰۱ · شومینه', 14, 24);
     return;
   }
 
@@ -402,9 +402,9 @@ export function drawTVChannel(
     ctx.beginPath();
     ctx.arc(w * 0.5, h * 0.52, 46 + Math.sin(time) * 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('CH 02 · NIGHT SKY', 14, 22);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.font = 'bold 13px Vazirmatn, sans-serif';
+    ctx.fillText('شبکه ۰۲ · آسمان شب', 14, 24);
     return;
   }
 
@@ -425,6 +425,6 @@ export function drawTVChannel(
   ctx.fillRect(18, ballY - 22, 8, 44);
   ctx.fillRect(w - 26, h - ballY - 22, 8, 44);
   ctx.fillRect(ballX - 5, ballY - 5, 10, 10);
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('CH 03 · RETRO ARCADE', 14, 22);
+  ctx.font = 'bold 13px Vazirmatn, sans-serif';
+  ctx.fillText('شبکه ۰۳ · بازی کلاسیک', 14, 24);
 }

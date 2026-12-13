@@ -237,7 +237,7 @@ export function buildArchitecture(
     interactables.push({
       id: doorId,
       label,
-      actionVerb: 'Open / Close',
+      actionVerb: 'باز / بسته',
       roomId,
       mesh: leaf,
       worldPos,
@@ -248,21 +248,21 @@ export function buildArchitecture(
         openDoorMap[doorId] = doorState.isOpen;
         villaAudio.playDoor(doorState.isOpen);
         onDoorToggle?.(doorId, doorState.isOpen);
-        return `${label} ${doorState.isOpen ? 'opened' : 'closed'}`;
+        return `${label} ${doorState.isOpen ? 'باز شد' : 'بسته شد'}`;
       },
     });
   };
 
   // Front Entrance Door (1.06m leaf)
-  createHingedDoor('front_door', 'Front Entrance Door', 'lobby', -4.56, 4.95, 1.06, 2.26, 0, Math.PI * 0.48, mats.darkWalnut);
+  createHingedDoor('front_door', 'درب ورودی اصلی', 'lobby', -4.56, 4.95, 1.06, 2.26, 0, Math.PI * 0.48, mats.darkWalnut);
   // Bedroom Door (0.90m leaf, unobstructed on both sides)
-  createHingedDoor('bedroom_door', 'Bedroom Door', 'bedroom', -3.0, -1.85, 0.9, 2.22, 0, Math.PI * 0.48, mats.oakWood);
+  createHingedDoor('bedroom_door', 'درب اتاق خواب', 'bedroom', -3.0, -1.85, 0.9, 2.22, 0, Math.PI * 0.48, mats.oakWood);
   // Bathroom Door (0.90m leaf)
-  createHingedDoor('bathroom_door', 'Bathroom Door', 'bathroom', -0.75, -3.0, 0.9, 2.22, -Math.PI * 0.5, Math.PI * 0.48, mats.oakWood);
+  createHingedDoor('bathroom_door', 'درب حمام', 'bathroom', -0.75, -3.0, 0.9, 2.22, -Math.PI * 0.5, Math.PI * 0.48, mats.oakWood);
   // WC Anteroom Outer Door (0.86m leaf)
-  createHingedDoor('wc_outer_door', 'Powder Room Door', 'wc', -1.36, -1.85, 0.86, 2.22, 0, -Math.PI * 0.46, mats.oakWood);
+  createHingedDoor('wc_outer_door', 'درب روشویی', 'wc', -1.36, -1.85, 0.86, 2.22, 0, -Math.PI * 0.46, mats.oakWood);
   // WC Inner Door (0.79m leaf)
-  createHingedDoor('wc_inner_door', 'WC Stall Door', 'wc', -0.15, -1.66, 0.79, 2.22, -Math.PI * 0.5, Math.PI * 0.45, mats.oakWood);
+  createHingedDoor('wc_inner_door', 'درب سرویس بهداشتی', 'wc', -0.15, -1.66, 0.79, 2.22, -Math.PI * 0.5, Math.PI * 0.45, mats.oakWood);
 
   // Atrium Sliding Glass Door (1.08m clear width)
   const atriumPivot = new THREE.Group();
@@ -284,8 +284,8 @@ export function buildArchitecture(
   doors.push(atriumDoorState);
   interactables.push({
     id: 'atrium_door',
-    label: 'Atrium Glass Door',
-    actionVerb: 'Slide Door',
+    label: 'درب شیشه‌ای نورگیر',
+    actionVerb: 'لغزش درب',
     roomId: 'atrium',
     mesh: atriumLeaf,
     worldPos: new THREE.Vector3(-0.75, 1.1, -4.05),
@@ -296,7 +296,7 @@ export function buildArchitecture(
       openDoorMap.atrium_door = atriumDoorState.isOpen;
       villaAudio.playDoor(atriumDoorState.isOpen);
       onDoorToggle?.('atrium_door', atriumDoorState.isOpen);
-      return `Atrium Glass Door ${atriumDoorState.isOpen ? 'slid open' : 'closed'}`;
+      return `درب شیشه‌ای نورگیر ${atriumDoorState.isOpen ? 'باز شد' : 'بسته شد'}`;
     },
   });
 

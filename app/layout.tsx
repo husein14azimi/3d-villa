@@ -2,20 +2,20 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Villa Khane 3D — Interactive Architectural Villa Game',
+  title: 'villa — ویلا | گشت‌وگذار معماری سه‌بعدی',
   description:
-    'Explore a richly detailed single-story 10x10m modern villa in 3D on mobile and desktop with interactive appliances, sunlit atrium, pool patio, and hidden architectural keys.',
+    'تجربه تعاملی و سه‌بعدی ویلای یک‌طبقه ۱۰×۱۰ متری در موبایل و دسکتاپ با نورپردازی روز و شب، لوازم خانگی تعاملی، حیاط و کلیدهای طلایی.',
   openGraph: {
-    title: 'Villa Khane 3D — Interactive Architectural Villa Game',
+    title: 'villa — ویلا',
     description:
-      'Explore a richly detailed 10x10m modern villa in 3D with interactive rooms, day-to-night lighting, and hidden treasures.',
+      'گشت‌وگذار سه‌بعدی در ویلای مدرن ۱۰×۱۰ متری با لنز عریض موبایل و فضاهای تعاملی.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Villa Khane 3D — Interactive Architectural Villa Game',
+    title: 'villa — ویلا',
     description:
-      'Explore a richly detailed 10x10m modern villa in 3D on mobile and desktop.',
+      'گشت‌وگذار سه‌بعدی در ویلای مدرن ۱۰×۱۰ متری در موبایل و دسکتاپ.',
   },
 };
 
@@ -30,13 +30,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fa" dir="rtl">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap"
         />
       </head>
       <body

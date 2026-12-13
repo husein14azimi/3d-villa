@@ -7,11 +7,13 @@ import {
   DISCOVERABLE_GROUND_ROOMS,
   PLAYER_RADIUS,
   buildVillaColliders,
+  computeResponsiveFov,
   detectRoom,
   getFloorHeightAt,
   resolveMovement,
   calculateDiscoveryScore,
-} from './floorPlan';
+  toPersianDigits,
+} from './floorPlan.ts';
 
 test('detectRoom accurately resolves all single-story plan zones and garden', () => {
   assert.equal(detectRoom(-4.0, 0, 4.0).id, 'lobby');
@@ -87,16 +89,28 @@ test('resolveMovement blocks closed doors and lets player pass when door opens',
   assert.ok(passed.z > start.z);
 });
 
-test('discovery score calculates percentage and architectural rank accurately', () => {
+test('discovery score calculates percentage and Persian architectural rank accurately', () => {
   assert.equal(GOLDEN_KEYS.length, 10);
   assert.equal(DISCOVERABLE_GROUND_ROOMS.length, 9);
   assert.equal(VILLA_SECRETS.length, 8);
   assert.deepEqual(calculateDiscoveryScore(0, 0, 0), {
     percentage: 0,
-    rank: 'First-Time Guest',
+    rank: 'میهمان تازه‌وارد',
   });
   assert.deepEqual(calculateDiscoveryScore(10, 9, 8), {
     percentage: 100,
-    rank: 'Master Villa Architect',
+    rank: 'معمار ارشد ویلا',
   });
+});
+
+test('computeResponsiveFov widens portrait phone FOV and supports wide lens toggle', () => {
+  const desktopNormal = computeResponsiveFov(16 / 9, 'walk', 'normal');
+  const phonePortraitNormal = computeResponsiveFov(390 / 844, 'walk', 'normal');
+  const phonePortraitWide = computeResponsiveFov(390 / 844, 'walk', 'wide');
+  const dollhousePortrait = computeResponsiveFov(390 / 844, 'dollhouse', 'normal');
+
+  assert.ok(phonePortraitNormal > desktopNormal + 20);
+  assert.ok(phonePortraitWide > phonePortraitNormal);
+  assert.ok(dollhousePortrait >= 70);
+  assert.equal(toPersianDigits('10/2026'), '۱۰/۲۰۲۶');
 });

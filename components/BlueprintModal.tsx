@@ -1,7 +1,7 @@
 'use client';
 
 import { MapPin, X, Check, KeyRound } from 'lucide-react';
-import { GOLDEN_KEYS, ROOMS, type RoomId } from '@/lib/villa/floorPlan';
+import { GOLDEN_KEYS, ROOMS, toPersianDigits, type RoomId } from '@/lib/villa/floorPlan';
 
 interface BlueprintModalProps {
   open: boolean;
@@ -26,7 +26,7 @@ export default function BlueprintModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Villa floor plan teleport map"
+      aria-label="نقشه معماری ویلا و جابه‌جایی سریع"
       className="fixed inset-0 z-40 bg-[#0d1015]/85 flex items-center justify-center p-4"
       onClick={onClose}
     >
@@ -37,24 +37,27 @@ export default function BlueprintModal({
         <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/10">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
-              10×10m Architectural Floor Plan
+              نقشه معماری ۱۰×۱۰ متری
             </h2>
             <p className="text-xs text-[#b5afa2] mt-0.5">
-              Tap any zone to teleport directly inside · North ▲
+              برای ورود مستقیم به هر بخش، روی آن لمس کنید · شمال ▲
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close floor plan map"
+            aria-label="بستن نقشه پلان"
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/15 text-[#f5f1e8] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Interactive Architectural Blueprint Grid */}
-        <div className="mt-4 relative w-full aspect-[10/11.4] max-w-[460px] mx-auto bg-[#101318] border border-[#3a4150] rounded-xl p-2 overflow-hidden">
+        {/* Interactive Architectural Blueprint Grid (kept LTR coordinates so East/West match 3D world) */}
+        <div
+          dir="ltr"
+          className="mt-4 relative w-full aspect-[10/11.4] max-w-[460px] mx-auto bg-[#101318] border border-[#3a4150] rounded-xl p-2 overflow-hidden"
+        >
           <div className="relative w-full h-full">
             {ROOMS.map((room) => {
               const isCurrent = room.id === currentRoomId;
@@ -80,7 +83,8 @@ export default function BlueprintModal({
                     onClose();
                   }}
                   style={style}
-                  className={`absolute p-1.5 flex flex-col items-start justify-between text-left transition-colors border ${
+                  dir="rtl"
+                  className={`absolute p-1.5 flex flex-col items-start justify-between text-right transition-colors border ${
                     isCurrent
                       ? 'bg-[#d99b38]/30 border-[#f5c451] text-white z-20'
                       : isVisited
@@ -94,13 +98,13 @@ export default function BlueprintModal({
                     </span>
                     <span className="flex items-center gap-0.5">
                       {!keyCollected && (
-                        <KeyRound className="w-3 h-3 text-[#f5c451]" aria-label="Uncollected key" />
+                        <KeyRound className="w-3 h-3 text-[#f5c451]" aria-label="کلید پنهان" />
                       )}
                       {isCurrent && (
-                        <MapPin className="w-3.5 h-3.5 text-[#f5c451]" aria-label="Current location" />
+                        <MapPin className="w-3.5 h-3.5 text-[#f5c451]" aria-label="موقعیت فعلی" />
                       )}
                       {!isCurrent && isVisited && (
-                        <Check className="w-3 h-3 text-emerald-400" aria-label="Visited" />
+                        <Check className="w-3 h-3 text-emerald-400" aria-label="بازدید شده" />
                       )}
                     </span>
                   </div>
@@ -109,7 +113,7 @@ export default function BlueprintModal({
                       {room.name}
                     </div>
                     <div className="text-[9px] font-mono-num opacity-70 truncate">
-                      {room.areaSqm} m²
+                      {toPersianDigits(room.areaSqm)} متر مربع
                     </div>
                   </div>
                 </button>
@@ -118,7 +122,7 @@ export default function BlueprintModal({
           </div>
         </div>
 
-        {/* Quick Horizontal Room List for 1-Tap Mobile Selection */}
+        {/* Quick 1-Tap Mobile Room List */}
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
           {ROOMS.map((room) => {
             const active = room.id === currentRoomId;
@@ -130,7 +134,7 @@ export default function BlueprintModal({
                   onSelectRoom(room.id);
                   onClose();
                 }}
-                className={`min-h-[44px] px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl border text-right flex items-center justify-between gap-2 transition-colors ${
                   active
                     ? 'bg-[#d99b38]/25 border-[#f5c451] text-white'
                     : 'bg-white/5 border-white/10 hover:bg-white/10 text-[#dfd8ca]'
@@ -140,7 +144,7 @@ export default function BlueprintModal({
                   {room.code} · {room.name}
                 </span>
                 <span className="text-[10px] font-mono-num text-[#b5afa2] shrink-0">
-                  {room.areaSqm}m²
+                  {toPersianDigits(room.areaSqm)}م²
                 </span>
               </button>
             );

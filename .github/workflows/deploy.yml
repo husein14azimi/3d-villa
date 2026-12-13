@@ -1,4 +1,4 @@
-name: Deploy Villa Khane 3D to GitHub Pages
+name: Deploy villa to GitHub Pages
 
 on:
   push:
@@ -48,6 +48,7 @@ jobs:
 
       - name: Build Next.js static export
         env:
+          NODE_ENV: production
           STATIC_EXPORT: "true"
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: npm run build

@@ -9,8 +9,10 @@ import {
   PLAYER_EYE_HEIGHT,
   ROOMS,
   buildVillaColliders,
+  computeResponsiveFov,
   detectRoom,
   resolveMovement,
+  toPersianDigits,
   type RoomId,
 } from '@/lib/villa/floorPlan';
 import { createVillaMaterials } from '@/lib/villa/materials';
@@ -22,6 +24,7 @@ import type {
   FloorStyle,
   GamePhase,
   InteractableItem,
+  LensMode,
   RoofMode,
   TimeOfDay,
   VillaEngineHandle,
@@ -180,9 +183,13 @@ export default function VillaCanvas({
     scene.environment = envTex;
     pmremGenerator.dispose();
 
+    const initialW = container.clientWidth || window.innerWidth;
+    const initialH = container.clientHeight || window.innerHeight;
+    let currentAspect = initialW / Math.max(1, initialH);
+
     const camera = new THREE.PerspectiveCamera(
-      62,
-      (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
+      computeResponsiveFov(currentAspect, 'walk', 'normal'),
+      currentAspect,
       0.1,
       95
     );
@@ -246,7 +253,7 @@ export default function VillaCanvas({
         collectedKeySet.add(keyId);
         const list = Array.from(collectedKeySet);
         callbacksRef.current.onHUDUpdate({ collectedKeys: list });
-        emitToast(`Collected ${title} (${list.length}/${GOLDEN_KEYS.length})!`);
+        emitToast(`${title} پیدا شد (${toPersianDigits(list.length)}/${toPersianDigits(GOLDEN_KEYS.length)})!`);
         if (list.length >= GOLDEN_KEYS.length) {
           villaAudio.playVictoryFanfare();
           callbacksRef.current.onVictory(Math.round(elapsedPlaySeconds));
@@ -276,11 +283,19 @@ export default function VillaCanvas({
     let stepAccumulator = 0;
     let elapsedPlaySeconds = 0;
     let activeCameraMode: CameraMode = 'walk';
+    let activeLensMode: LensMode = 'normal';
+    let targetFov = computeResponsiveFov(currentAspect, activeCameraMode, activeLensMode);
     let activeTimeOfDay: TimeOfDay = 'golden';
     let activeRoofMode: RoofMode = 'auto';
     let currentRoomId: RoomId = 'lobby';
     let currentNearbyId: string | null = null;
     let prevPhase: GamePhase = phaseRef.current;
+
+    const refreshTargetFov = () => {
+      const effectiveMode: CameraMode = phaseRef.current === 'title' ? 'dollhouse' : activeCameraMode;
+      targetFov = computeResponsiveFov(currentAspect, effectiveMode, activeLensMode);
+    };
+    refreshTargetFov();
 
     const syncRoofVisibility = () => {
       if (activeRoofMode === 'show') {
@@ -464,14 +479,18 @@ export default function VillaCanvas({
           currentRoomArea: room.areaSqm,
           visitedRooms: Array.from(visitedRoomSet),
         });
-        emitToast(`Entered ${room.name}`);
+        emitToast(`ورود به ${room.name}`);
         renderer.render(scene, camera);
       },
       setCameraMode: (mode: CameraMode) => {
         activeCameraMode = mode;
         orbitControls.enabled = mode === 'dollhouse';
+        refreshTargetFov();
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
         if (mode === 'dollhouse') {
-          camera.position.set(10.5, 11.8, 11.5);
+          const distScale = currentAspect < 1 ? 1.18 : 1.0;
+          camera.position.set(10.5 * distScale, 11.8 * distScale, 11.5 * distScale);
           orbitControls.target.set(0, 0.8, 0);
           orbitControls.update();
         } else {
@@ -480,6 +499,12 @@ export default function VillaCanvas({
         syncRoofVisibility();
         callbacksRef.current.onHUDUpdate({ cameraMode: mode });
         renderer.render(scene, camera);
+      },
+      setLensMode: (mode: LensMode) => {
+        activeLensMode = mode;
+        refreshTargetFov();
+        callbacksRef.current.onHUDUpdate({ lensMode: mode });
+        emitToast(mode === 'wide' ? 'لنز عریض فعال شد' : 'نمای استاندارد فعال شد');
       },
       setTimeOfDay: (time: TimeOfDay) => {
         applyTimePreset(time);
@@ -524,10 +549,11 @@ export default function VillaCanvas({
         playerPitch = -0.04;
         activeCameraMode = 'walk';
         orbitControls.enabled = false;
+        refreshTargetFov();
         syncRoofVisibility();
         callbacksRef.current.onHUDUpdate({
           currentRoomId: 'lobby',
-          currentRoomName: 'Entrance Lobby',
+          currentRoomName: 'لابی ورودی',
           currentRoomPersian: 'لابی ورودی',
           currentRoomArea: 2.5,
           visitedRooms: ['lobby'],
@@ -541,11 +567,14 @@ export default function VillaCanvas({
     };
     callbacksRef.current.onEngineReady(handle);
 
-    // ResizeObserver for crisp viewport sizing
+    // ResizeObserver for crisp viewport sizing & responsive portrait FOV
     const resizeObserver = new ResizeObserver(() => {
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      currentAspect = w / Math.max(1, h);
+      camera.aspect = currentAspect;
+      refreshTargetFov();
+      camera.fov = targetFov;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     });
@@ -581,7 +610,7 @@ export default function VillaCanvas({
       const elapsed = clock.elapsedTime;
       const phase = phaseRef.current;
 
-      // Reset held inputs when leaving playing
+      // Reset held inputs when leaving playing & update responsive FOV target
       if (prevPhase !== phase) {
         if (phase === 'playing' && prevPhase === 'title') {
           activeCameraMode = 'walk';
@@ -594,6 +623,13 @@ export default function VillaCanvas({
           joystick.y = 0;
         }
         prevPhase = phase;
+        refreshTargetFov();
+      }
+
+      // Smoothly damp camera FOV when switching lens presets or aspect changes
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 10, dt);
+        camera.updateProjectionMatrix();
       }
 
       // Animate doors smoothly
@@ -613,7 +649,7 @@ export default function VillaCanvas({
       if (phase === 'title') {
         // Live World Camera Tour around the 3D villa!
         const tourAngle = elapsed * 0.16 + 0.65;
-        const dist = 13.5;
+        const dist = currentAspect < 1 ? 15.2 : 13.5;
         camera.position.set(
           Math.cos(tourAngle) * dist,
           6.2 + Math.sin(elapsed * 0.3) * 0.8,
@@ -782,9 +818,9 @@ export default function VillaCanvas({
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-[#14171c] text-[#f5f1e8] p-6 text-center">
         <div className="max-w-sm space-y-3">
-          <h2 className="font-display text-2xl font-semibold">3D View Unavailable</h2>
+          <h2 className="font-display text-2xl font-semibold">نمای سه‌بعدی در دسترس نیست</h2>
           <p className="text-sm text-[#b9b2a4]">
-            Your device WebGL context was interrupted. Reload the page to re-enter Villa Khane.
+            دسترسی WebGL دستگاه شما موقتاً متوقف شد. برای ورود دوباره به ویلا، صفحه را بازنشانی کنید.
           </p>
         </div>
       </div>

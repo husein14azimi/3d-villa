@@ -39,8 +39,9 @@ export default function VirtualJoystick({ onChange }: VirtualJoystickProps) {
   return (
     <div
       ref={baseRef}
+      dir="ltr"
       role="application"
-      aria-label="Movement joystick"
+      aria-label="جوی‌استیک حرکت"
       onPointerDown={(e) => {
         e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);

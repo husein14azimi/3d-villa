@@ -56,50 +56,77 @@ export const WALL_HEIGHT = 3.25;
 export const PLAYER_EYE_HEIGHT = 1.62;
 export const PLAYER_RADIUS = 0.22;
 
+export function toPersianDigits(value: string | number): string {
+  const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  return String(value).replace(/\d/g, (d) => persian[Number(d)]);
+}
+
+export function computeResponsiveFov(
+  aspect: number,
+  cameraMode: 'walk' | 'dollhouse',
+  lensMode: 'normal' | 'wide'
+): number {
+  const safeAspect = Math.max(0.35, Math.min(2.6, aspect || 1));
+  if (cameraMode === 'dollhouse') {
+    if (safeAspect < 1) {
+      const base = lensMode === 'wide' ? 82 : 72;
+      return Math.min(86, Math.max(54, base - (safeAspect - 0.46) * 28));
+    }
+    return lensMode === 'wide' ? 68 : 54;
+  }
+  const targetHFovDeg = lensMode === 'wide' ? 104 : 88;
+  const targetHFovRad = (targetHFovDeg * Math.PI) / 180;
+  const vFovRad = 2 * Math.atan(Math.tan(targetHFovRad / 2) / safeAspect);
+  const vFovDeg = (vFovRad * 180) / Math.PI;
+  const minFov = lensMode === 'wide' ? 78 : 62;
+  const maxFov = lensMode === 'wide' ? 108 : 94;
+  return Math.max(minFov, Math.min(maxFov, vFovDeg));
+}
+
 export const ROOMS: RoomDefinition[] = [
   {
     id: 'lobby',
-    code: '1',
-    name: 'Entrance Lobby',
+    code: '۱',
+    name: 'لابی ورودی',
     persianName: 'لابی ورودی',
     areaSqm: 2.5,
-    description: 'Sunlit south-west foyer with oak front door and smart keypad.',
+    description: 'ورودی جنوب غربی با درب چوب بلوط و صفحه کلید هوشمند.',
     spawn: { x: -3.95, y: 0, z: 3.9, yaw: -Math.PI * 0.22 },
     bounds: { minX: -5.0, maxX: -3.05, minZ: 2.95, maxZ: 5.0 },
-    mapRect: { x: 0, y: 78, w: 19, h: 22 },
+    mapRect: { x: 0, y: 78, w: 24, h: 22 },
     accentColor: '#d97706',
   },
   {
     id: 'stairs',
-    code: '2',
-    name: 'Curved Staircase Alcove',
+    code: '۲',
+    name: 'فضای پله خمیده',
     persianName: 'پله دوبلکس',
     areaSqm: 8.0,
-    description: 'Architectural sweeping oak staircase sculpture along the western wall.',
+    description: 'پله تزئینی خمیده از چوب بلوط در راستای دیوار غربی.',
     spawn: { x: -3.95, y: 0, z: 2.55, yaw: 0 },
     bounds: { minX: -5.0, maxX: -3.05, minZ: -1.65, maxZ: 2.95 },
-    mapRect: { x: 0, y: 34, w: 28, h: 44 },
+    mapRect: { x: 0, y: 31, w: 24, h: 47 },
     accentColor: '#b45309',
   },
   {
     id: 'living',
-    code: '3',
-    name: 'Main Living Hall',
+    code: '۳',
+    name: 'نشیمن اصلی',
     persianName: 'نشیمن',
     areaSqm: 27.0,
-    description: 'Conversation lounge with Persian rug, backgammon table, and vinyl turntable.',
+    description: 'فضای نشیمن صمیمی با فرش ایرانی، میز تخته نرد و گرامافون وینیل.',
     spawn: { x: -1.05, y: 0, z: 4.25, yaw: 0 },
     bounds: { minX: -3.05, maxX: 1.15, minZ: -0.65, maxZ: 5.0 },
-    mapRect: { x: 19, y: 44, w: 42, h: 56 },
+    mapRect: { x: 24, y: 44, w: 37, h: 56 },
     accentColor: '#0f766e',
   },
   {
     id: 'formal',
-    code: '+3',
-    name: 'Formal Reception',
+    code: '+۳',
+    name: 'سالن پذیرایی',
     persianName: 'پذیرایی',
     areaSqm: 20.0,
-    description: 'East reception salon with panoramic south glazing and 65" interactive Smart TV.',
+    description: 'پذیرایی شرقی با پنجره‌های قدی رو به جنوب و تلویزیون هوشمند ۶۵ اینچ.',
     spawn: { x: 2.35, y: 0, z: 1.25, yaw: -Math.PI * 0.35 },
     bounds: { minX: 1.15, maxX: 5.0, minZ: -0.65, maxZ: 5.0 },
     mapRect: { x: 61, y: 44, w: 39, h: 56 },
@@ -107,11 +134,11 @@ export const ROOMS: RoomDefinition[] = [
   },
   {
     id: 'kitchen',
-    code: '4',
-    name: 'Kitchen & Dining',
+    code: '۴',
+    name: 'آشپزخانه و ناهارخوری',
     persianName: 'آشپزخانه',
     areaSqm: 14.5,
-    description: 'Chef kitchen with 4-burner gas range, espresso bar, refrigerator, and peninsula dining.',
+    description: 'آشپزخانه مجهز با اجاق گاز ۴ شعله، اسپرسوساز، یخچال و میز ناهارخوری.',
     spawn: { x: 2.65, y: 0, z: -3.0, yaw: -0.25 },
     bounds: { minX: 1.15, maxX: 5.0, minZ: -5.0, maxZ: -0.65 },
     mapRect: { x: 61, y: 0, w: 39, h: 44 },
@@ -119,11 +146,11 @@ export const ROOMS: RoomDefinition[] = [
   },
   {
     id: 'atrium',
-    code: '5',
-    name: 'Skylight Atrium',
+    code: '۵',
+    name: 'نورگیر و حیاط مرکزی',
     persianName: 'نورگیر',
     areaSqm: 3.0,
-    description: 'Glass-walled indoor courtyard with olive tree, fluttering butterflies, and fountain.',
+    description: 'پاسیوی شیشه‌ای با درخت زیتون، پروانه‌های در حال پرواز و آبنمای سنگی.',
     spawn: { x: -0.28, y: 0, z: -3.72, yaw: -Math.PI * 0.25 },
     bounds: { minX: -0.75, maxX: 1.15, minZ: -5.0, maxZ: -3.2 },
     mapRect: { x: 41, y: 0, w: 20, h: 19 },
@@ -131,11 +158,11 @@ export const ROOMS: RoomDefinition[] = [
   },
   {
     id: 'wc',
-    code: '6',
-    name: 'Powder Room & WC',
+    code: '۶',
+    name: 'سرویس بهداشتی میهمان',
     persianName: 'توالت و روشویی',
     areaSqm: 3.0,
-    description: 'Tiled vanity anteroom leading to dual Western and Persian sanitary suite.',
+    description: 'فضای روشویی کاشی‌کاری‌شده به همراه سرویس فرنگی و ایرانی.',
     spawn: { x: -0.82, y: 0, z: -1.25, yaw: -Math.PI * 0.5 },
     bounds: { minX: -1.45, maxX: 1.15, minZ: -1.85, maxZ: -0.65 },
     mapRect: { x: 35, y: 31, w: 26, h: 13 },
@@ -143,11 +170,11 @@ export const ROOMS: RoomDefinition[] = [
   },
   {
     id: 'bedroom',
-    code: '7',
-    name: 'Guest Bedroom',
+    code: '۷',
+    name: 'اتاق خواب میهمان',
     persianName: 'خواب میهمان',
     areaSqm: 11.0,
-    description: 'Serene north-west suite with tufted double bed, reading lamps, and oak wardrobe.',
+    description: 'اتاق خواب آرام شمال غربی با تخت دونفره، چراغ خواب و کمد بلوط.',
     spawn: { x: -2.6, y: 0, z: -2.75, yaw: Math.PI * 0.25 },
     bounds: { minX: -5.0, maxX: -2.05, minZ: -5.0, maxZ: -1.85 },
     mapRect: { x: 0, y: 0, w: 29, h: 31 },
@@ -155,11 +182,11 @@ export const ROOMS: RoomDefinition[] = [
   },
   {
     id: 'bathroom',
-    code: '8',
-    name: 'Full Bathroom',
+    code: '۸',
+    name: 'حمام کامل',
     persianName: 'سرویس',
     areaSqm: 2.6,
-    description: 'Glass-enclosed rain shower, floating vanity, and backlit circular mirror.',
+    description: 'دوش بارانی شیشه‌ای، روشویی معلق و آینه دایره‌ای نورپردازی‌شده.',
     spawn: { x: -0.15, y: 0, z: -2.55, yaw: -Math.PI * 0.4 },
     bounds: { minX: -0.75, maxX: 1.15, minZ: -3.2, maxZ: -1.85 },
     mapRect: { x: 41, y: 19, w: 20, h: 12 },
@@ -167,11 +194,11 @@ export const ROOMS: RoomDefinition[] = [
   },
   {
     id: 'garden',
-    code: 'G',
-    name: 'Courtyard & Pool Patio',
+    code: 'ح',
+    name: 'حیاط و محوطه استخر',
     persianName: 'حیاط و استخر',
     areaSqm: 96.0,
-    description: 'Mediterranean courtyard garden with reflecting pool, cypress trees, loungers, and BBQ grill.',
+    description: 'باغ مدیترانه‌ای با استخر، درختان سرو، تخت آفتاب‌گیر و باربیکیو.',
     spawn: { x: -4.0, y: 0, z: 7.4, yaw: 0 },
     bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 },
     mapRect: { x: 0, y: 100, w: 100, h: 14 },
@@ -192,27 +219,27 @@ export const DISCOVERABLE_GROUND_ROOMS: RoomId[] = [
 ];
 
 export const GOLDEN_KEYS: GoldenKeySpec[] = [
-  { id: 'key_lobby', roomId: 'lobby', title: 'Threshold Key', hint: 'Near the foyer console by the entrance door.', x: -4.45, y: 1.05, z: 3.35 },
-  { id: 'key_stairs', roomId: 'stairs', title: 'Staircase Alcove Key', hint: 'At the foot of the decorative curved oak staircase.', x: -4.05, y: 0.98, z: 2.58 },
-  { id: 'key_living', roomId: 'living', title: 'Hearth Key', hint: 'Resting beside the living room vinyl record console.', x: -2.65, y: 0.98, z: 3.95 },
-  { id: 'key_formal', roomId: 'formal', title: 'Salon Key', hint: 'In front of the panoramic south terrace window.', x: 4.15, y: 0.95, z: 4.15 },
-  { id: 'key_kitchen', roomId: 'kitchen', title: 'Espresso Key', hint: 'On the marble kitchen breakfast bar.', x: 3.55, y: 1.15, z: -1.85 },
-  { id: 'key_atrium', roomId: 'atrium', title: 'Olive Grove Key', hint: 'Inside the sunlit glass atrium beside the fountain.', x: 0.58, y: 0.95, z: -4.35 },
-  { id: 'key_bedroom', roomId: 'bedroom', title: 'Dreamer Key', hint: 'On the north-west bedroom nightstand.', x: -4.45, y: 0.85, z: -4.55 },
-  { id: 'key_bathroom', roomId: 'bathroom', title: 'Raindrop Key', hint: 'Tucked on the bathroom vanity counter.', x: -0.35, y: 1.05, z: -2.1 },
-  { id: 'key_wc', roomId: 'wc', title: 'Mosaic Key', hint: 'In the guest powder room anteroom.', x: -0.85, y: 1.05, z: -1.52 },
-  { id: 'key_garden', roomId: 'garden', title: 'Poolside Key', hint: 'Outside on the south-east pool patio deck.', x: 6.4, y: 0.95, z: 2.2 },
+  { id: 'key_lobby', roomId: 'lobby', title: 'کلید آستانه', hint: 'کنار نیمکت چوبی لابی و درب ورودی.', x: -4.45, y: 1.05, z: 3.35 },
+  { id: 'key_stairs', roomId: 'stairs', title: 'کلید پله خمیده', hint: 'پایین پله تزئینی چوب بلوط.', x: -4.05, y: 0.98, z: 2.58 },
+  { id: 'key_living', roomId: 'living', title: 'کلید نشیمن', hint: 'کنار میز گرامافون در بخش نشیمن.', x: -2.65, y: 0.98, z: 3.95 },
+  { id: 'key_formal', roomId: 'formal', title: 'کلید سالن پذیرایی', hint: 'روبه‌روی پنجره قدی جنوبی پذیرایی.', x: 4.15, y: 0.95, z: 4.15 },
+  { id: 'key_kitchen', roomId: 'kitchen', title: 'کلید اسپرسو', hint: 'روی کانتر مرمری صبحانه‌خوری آشپزخانه.', x: 3.55, y: 1.15, z: -1.85 },
+  { id: 'key_atrium', roomId: 'atrium', title: 'کلید باغ زیتون', hint: 'درون نورگیر شیشه‌ای کنار آبنمای سنگی.', x: 0.58, y: 0.95, z: -4.35 },
+  { id: 'key_bedroom', roomId: 'bedroom', title: 'کلید خواب آرام', hint: 'روی پاتختی اتاق خواب شمال غربی.', x: -4.45, y: 0.85, z: -4.55 },
+  { id: 'key_bathroom', roomId: 'bathroom', title: 'کلید باران', hint: 'روی پیشخوان روشویی حمام کامل.', x: -0.35, y: 1.05, z: -2.1 },
+  { id: 'key_wc', roomId: 'wc', title: 'کلید کاشی', hint: 'در فضای روشویی سرویس بهداشتی میهمان.', x: -0.85, y: 1.05, z: -1.52 },
+  { id: 'key_garden', roomId: 'garden', title: 'کلید کنار استخر', hint: 'بیرون روی عرشه سنگی استخر جنوب شرقی.', x: 6.4, y: 0.95, z: 2.2 },
 ];
 
 export const VILLA_SECRETS: SecretSpec[] = [
-  { id: 'tv_channel', roomId: 'formal', title: 'Switch Smart TV Channel' },
-  { id: 'vinyl_play', roomId: 'living', title: 'Spin the Vinyl Turntable' },
-  { id: 'dice_roll', roomId: 'living', title: 'Roll Backgammon Dice' },
-  { id: 'stove_ignite', roomId: 'kitchen', title: 'Ignite the Gas Range' },
-  { id: 'espresso_brew', roomId: 'kitchen', title: 'Brew Fresh Espresso' },
-  { id: 'fridge_open', roomId: 'kitchen', title: 'Peek Inside the Fridge' },
-  { id: 'atrium_fountain', roomId: 'atrium', title: 'Activate Atrium Fountain' },
-  { id: 'shower_toggle', roomId: 'bathroom', title: 'Run the Rain Shower' },
+  { id: 'tv_channel', roomId: 'formal', title: 'تغییر شبکه تلویزیون هوشمند' },
+  { id: 'vinyl_play', roomId: 'living', title: 'پخش صفحه گرامافون وینیل' },
+  { id: 'dice_roll', roomId: 'living', title: 'انداختن تاس تخته نرد' },
+  { id: 'stove_ignite', roomId: 'kitchen', title: 'روشن کردن اجاق گاز' },
+  { id: 'espresso_brew', roomId: 'kitchen', title: 'دم کردن اسپرسو تازه' },
+  { id: 'fridge_open', roomId: 'kitchen', title: 'نگاه به داخل یخچال' },
+  { id: 'atrium_fountain', roomId: 'atrium', title: 'روشن کردن آبنمای نورگیر' },
+  { id: 'shower_toggle', roomId: 'bathroom', title: 'باز کردن دوش بارانی' },
 ];
 
 /**
@@ -429,11 +456,11 @@ export function calculateDiscoveryScore(
   const done = keysCollected + roomsVisited + secretsTriggered;
   const percentage = Math.min(100, Math.round((done / total) * 100));
 
-  let rank = 'First-Time Guest';
-  if (percentage >= 100) rank = 'Master Villa Architect';
-  else if (percentage >= 75) rank = 'Interior Connoisseur';
-  else if (percentage >= 45) rank = 'Curious Explorer';
-  else if (percentage >= 15) rank = 'Welcome Visitor';
+  let rank = 'میهمان تازه‌وارد';
+  if (percentage >= 100) rank = 'معمار ارشد ویلا';
+  else if (percentage >= 75) rank = 'خبره معماری داخلی';
+  else if (percentage >= 45) rank = 'کاوشگر کنجکاو';
+  else if (percentage >= 15) rank = 'بازدیدکننده خوش‌ذوق';
 
   return { percentage, rank };
 }

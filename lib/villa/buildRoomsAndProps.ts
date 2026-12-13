@@ -215,8 +215,8 @@ export function buildRoomsAndProps(
   const keypad = makeMesh(propsGroup, new THREE.BoxGeometry(0.08, 0.14, 0.04), keypadMat, -3.42, 1.32, 4.86);
   interactables.push({
     id: 'lobby_keypad',
-    label: 'Smart Villa Keypad',
-    actionVerb: 'Ring Chime',
+    label: 'صفحه کلید هوشمند ویلا',
+    actionVerb: 'زنگ خوش‌آمدگویی',
     roomId: 'lobby',
     mesh: keypad,
     worldPos: new THREE.Vector3(-3.42, 1.32, 4.86),
@@ -225,7 +225,7 @@ export function buildRoomsAndProps(
       villaAudio.playKeyPickup();
       keypadMat.emissive.setHex(0xf59e0b);
       setTimeout(() => keypadMat.emissive.setHex(0x10b981), 600);
-      return 'Welcome chime sounded! Villa security armed-ready.';
+      return 'خوش آمدید! زنگ ورودی ویلا به صدا درآمد.';
     },
   });
 
@@ -269,8 +269,8 @@ export function buildRoomsAndProps(
   let diceBounceTimer = 0;
   interactables.push({
     id: 'backgammon_dice',
-    label: 'Backgammon Board',
-    actionVerb: 'Roll Dice',
+    label: 'تخته نرد',
+    actionVerb: 'انداختن تاس',
     roomId: 'living',
     secretId: 'dice_roll',
     mesh: boardMesh,
@@ -281,10 +281,11 @@ export function buildRoomsAndProps(
       diceBounceTimer = 0.55;
       const d1 = 1 + Math.floor(Math.random() * 6);
       const d2 = 1 + Math.floor(Math.random() * 6);
+      const pDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶'];
       die1.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
       die2.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
       onSecretTriggered('dice_roll');
-      return `Rolled Backgammon dice: ${d1} & ${d2}${d1 === d2 ? ' (Joft / Doubles!)' : '!'}`;
+      return `تاس تخته نرد: ${pDigits[d1]} و ${pDigits[d2]}${d1 === d2 ? ' (جفت!)' : ''}`;
     },
   });
 
@@ -306,8 +307,8 @@ export function buildRoomsAndProps(
   let vinylPlaying = false;
   interactables.push({
     id: 'vinyl_turntable',
-    label: 'Vinyl Record Player',
-    actionVerb: 'Play / Pause LP',
+    label: 'گرامافون وینیل',
+    actionVerb: 'پخش / توقف صفحه',
     roomId: 'living',
     secretId: 'vinyl_play',
     mesh: ttBase,
@@ -320,7 +321,7 @@ export function buildRoomsAndProps(
         onSecretTriggered('vinyl_play');
         spawnBurst(-2.65, 0.9, 4.62, 0xf59e0b, 8);
       }
-      return vinylPlaying ? 'Spinning chill Persian-jazz vinyl LP.' : 'Turntable paused.';
+      return vinylPlaying ? 'پخش موسیقی آرام جز از صفحه گرامافون.' : 'گرامافون متوقف شد.';
     },
   });
 
@@ -337,8 +338,8 @@ export function buildRoomsAndProps(
   let livingLampOn = true;
   interactables.push({
     id: 'living_lamp',
-    label: 'Brass Arc Floor Lamp',
-    actionVerb: 'Toggle Light',
+    label: 'آباژور ایستاده برنجی',
+    actionVerb: 'روشن / خاموش',
     roomId: 'living',
     mesh: livingShade,
     worldPos: new THREE.Vector3(-2.5, 1.8, 0.42),
@@ -347,7 +348,7 @@ export function buildRoomsAndProps(
       livingLampOn = !livingLampOn;
       villaAudio.playClick(livingLampOn);
       lampShadeMat.emissiveIntensity = livingLampOn ? 0.75 : 0.0;
-      return `Floor lamp turned ${livingLampOn ? 'on' : 'off'}`;
+      return `آباژور ایستاده ${livingLampOn ? 'روشن شد' : 'خاموش شد'}`;
     },
   });
 
@@ -395,8 +396,8 @@ export function buildRoomsAndProps(
   let grillOn = false;
   interactables.push({
     id: 'patio_grill',
-    label: 'Outdoor Charcoal BBQ',
-    actionVerb: 'Light Embers',
+    label: 'باربیکیو ذغالی حیاط',
+    actionVerb: 'روشن کردن ذغال',
     roomId: 'garden',
     mesh: grillBody,
     worldPos: new THREE.Vector3(6.0, 0.7, -3.0),
@@ -405,7 +406,7 @@ export function buildRoomsAndProps(
       grillOn = !grillOn;
       grillEmbersMat.emissiveIntensity = grillOn ? 1.2 : 0;
       villaAudio.playClick(grillOn);
-      return grillOn ? 'Patio BBQ embers glowing warm!' : 'BBQ grill extinguished.';
+      return grillOn ? 'ذغال باربیکیو در حیاط گداخته شد!' : 'باربیکیو خاموش شد.';
     },
   });
 
@@ -507,11 +508,11 @@ export function buildRoomsAndProps(
   tvScreen.rotation.y = -Math.PI / 2;
   propsGroup.add(tvGroup);
 
-  const tvChannelNames = ['Standby (Off)', 'Hearth Fireplace', 'Night Sky Cosmos', 'Retro Arcade'];
+  const tvChannelNames = ['حالت آماده (خاموش)', 'شومینه گرم', 'آسمان پرستاره شب', 'بازی کلاسیک'];
   interactables.push({
     id: 'smart_tv',
-    label: '65" Smart TV',
-    actionVerb: 'Switch Channel',
+    label: 'تلویزیون هوشمند ۶۵ اینچ',
+    actionVerb: 'تغییر شبکه',
     roomId: 'formal',
     secretId: 'tv_channel',
     mesh: tvScreen,
@@ -521,7 +522,7 @@ export function buildRoomsAndProps(
       tvChannel = (tvChannel + 1) % 4;
       villaAudio.playClick(true);
       onSecretTriggered('tv_channel');
-      return `Smart TV switched to ${tvChannelNames[tvChannel]}`;
+      return `تلویزیون هوشمند: ${tvChannelNames[tvChannel]}`;
     },
   });
 
@@ -554,8 +555,8 @@ export function buildRoomsAndProps(
   let kitchenTapOn = false;
   interactables.push({
     id: 'kitchen_faucet',
-    label: 'Kitchen Sink Faucet',
-    actionVerb: 'Toggle Water',
+    label: 'شیر آب آشپزخانه',
+    actionVerb: 'باز / بسته کردن آب',
     roomId: 'kitchen',
     mesh: kFaucet,
     worldPos: new THREE.Vector3(1.75, 1.0, -4.55),
@@ -564,7 +565,7 @@ export function buildRoomsAndProps(
       kitchenTapOn = !kitchenTapOn;
       kitchenStream.visible = kitchenTapOn;
       villaAudio.playWaterSplash();
-      return `Kitchen faucet ${kitchenTapOn ? 'running' : 'turned off'}`;
+      return `شیر آب آشپزخانه ${kitchenTapOn ? 'باز شد' : 'بسته شد'}`;
     },
   });
 
@@ -579,8 +580,8 @@ export function buildRoomsAndProps(
   let espressoBrewing = false;
   interactables.push({
     id: 'espresso_machine',
-    label: 'Espresso Barista Machine',
-    actionVerb: 'Brew Espresso',
+    label: 'اسپرسوساز باریستا',
+    actionVerb: 'دم کردن اسپرسو',
     roomId: 'kitchen',
     secretId: 'espresso_brew',
     mesh: espBody,
@@ -591,7 +592,7 @@ export function buildRoomsAndProps(
       villaAudio.playWaterSplash();
       onSecretTriggered('espresso_brew');
       spawnBurst(2.65, 1.1, -4.4, 0xfef3c7, 8);
-      return espressoBrewing ? 'Brewing rich single-origin espresso!' : 'Espresso cup ready to sip.';
+      return espressoBrewing ? 'در حال دم کردن اسپرسو تازه!' : 'فنجان اسپرسو آماده نوشیدن است.';
     },
   });
 
@@ -620,8 +621,8 @@ export function buildRoomsAndProps(
   let stoveOn = false;
   interactables.push({
     id: 'gas_stove',
-    label: '4-Burner Gas Stove',
-    actionVerb: 'Ignite Burners',
+    label: 'اجاق گاز ۴ شعله',
+    actionVerb: 'روشن کردن شعله',
     roomId: 'kitchen',
     secretId: 'stove_ignite',
     mesh: stoveBody,
@@ -632,7 +633,7 @@ export function buildRoomsAndProps(
       flames.forEach((f) => (f.visible = stoveOn));
       villaAudio.playClick(stoveOn);
       if (stoveOn) onSecretTriggered('stove_ignite');
-      return stoveOn ? 'Gas burners ignited — saffron stew simmering!' : 'Gas cooktop turned off.';
+      return stoveOn ? 'شعله‌های اجاق روشن شد — خورشت زعفرانی در حال قل‌قل!' : 'اجاق گاز خاموش شد.';
     },
   });
 
@@ -661,8 +662,8 @@ export function buildRoomsAndProps(
   let fridgeOpen = false;
   interactables.push({
     id: 'refrigerator',
-    label: 'Stainless Refrigerator',
-    actionVerb: 'Open Fridge',
+    label: 'یخچال استیل',
+    actionVerb: 'باز کردن یخچال',
     roomId: 'kitchen',
     secretId: 'fridge_open',
     mesh: fridgeDoor,
@@ -672,7 +673,7 @@ export function buildRoomsAndProps(
       fridgeOpen = !fridgeOpen;
       villaAudio.playDoor(fridgeOpen);
       if (fridgeOpen) onSecretTriggered('fridge_open');
-      return fridgeOpen ? 'Fridge opened — stocked with fresh juice & fruit!' : 'Fridge door closed.';
+      return fridgeOpen ? 'درب یخچال باز شد — پر از میوه و نوشیدنی تازه!' : 'درب یخچال بسته شد.';
     },
   });
 
@@ -704,8 +705,8 @@ export function buildRoomsAndProps(
 
   interactables.push({
     id: 'dining_feast',
-    label: 'Dining Table Setting',
-    actionVerb: 'Set / Clear Table',
+    label: 'چیدمان میز ناهارخوری',
+    actionVerb: 'چیدن / جمع کردن میز',
     roomId: 'kitchen',
     mesh: diningTableTop,
     worldPos: new THREE.Vector3(3.6, 0.76, -1.15),
@@ -713,7 +714,7 @@ export function buildRoomsAndProps(
     onInteract: () => {
       feastGroup.visible = !feastGroup.visible;
       villaAudio.playClick(feastGroup.visible);
-      return feastGroup.visible ? 'Porcelain dinnerware & crystal goblets served!' : 'Dining table cleared.';
+      return feastGroup.visible ? 'ظروف چینی و لیوان‌های پذیرایی روی میز چیده شد!' : 'میز ناهارخوری جمع شد.';
     },
   });
 
@@ -765,8 +766,8 @@ export function buildRoomsAndProps(
   let fountainOn = true;
   interactables.push({
     id: 'atrium_fountain',
-    label: 'Atrium Stone Fountain',
-    actionVerb: 'Toggle Fountain',
+    label: 'آبنمای سنگی نورگیر',
+    actionVerb: 'روشن / خاموش',
     roomId: 'atrium',
     secretId: 'atrium_fountain',
     mesh: fBasin,
@@ -778,7 +779,7 @@ export function buildRoomsAndProps(
       fWaterPool.visible = true;
       villaAudio.playWaterSplash();
       if (fountainOn) onSecretTriggered('atrium_fountain');
-      return fountainOn ? 'Atrium fountain bubbling gently beneath the skylight.' : 'Atrium fountain paused.';
+      return fountainOn ? 'آبنمای نورگیر زیر نور خورشید به جریان افتاد.' : 'آبنمای نورگیر متوقف شد.';
     },
   });
 
@@ -807,8 +808,8 @@ export function buildRoomsAndProps(
   let wcHaloOn = true;
   interactables.push({
     id: 'wc_vanity',
-    label: 'Vanity Mirror & Sink',
-    actionVerb: 'Toggle Halo & Tap',
+    label: 'آینه هالو و روشویی',
+    actionVerb: 'روشن / خاموش',
     roomId: 'wc',
     mesh: wcFaucet,
     worldPos: new THREE.Vector3(-0.82, 1.1, -0.88),
@@ -817,7 +818,7 @@ export function buildRoomsAndProps(
       wcHaloOn = !wcHaloOn;
       wcMirrorMat.emissiveIntensity = wcHaloOn ? 0.45 : 0.0;
       villaAudio.playWaterSplash();
-      return `Vanity mirror halo & tap ${wcHaloOn ? 'active' : 'off'}`;
+      return `نور هالو آینه و شیر روشویی ${wcHaloOn ? 'روشن شد' : 'خاموش شد'}`;
     },
   });
 
@@ -834,8 +835,8 @@ export function buildRoomsAndProps(
   let toiletLidOpen = false;
   interactables.push({
     id: 'wc_toilet',
-    label: 'Pedestal Toilet',
-    actionVerb: 'Flush',
+    label: 'توالت فرنگی',
+    actionVerb: 'سیفون',
     roomId: 'wc',
     mesh: toiletLid,
     worldPos: new THREE.Vector3(0.72, 0.45, -1.5),
@@ -845,7 +846,7 @@ export function buildRoomsAndProps(
       toiletLid.rotation.z = toiletLidOpen ? -1.35 : 0;
       toiletLid.position.set(toiletLidOpen ? 0.15 : 0, toiletLidOpen ? 0.55 : 0.4, 0);
       villaAudio.playWaterSplash();
-      return 'Toilet flushed cleanly.';
+      return 'سیفون کشیده شد.';
     },
   });
 
@@ -864,8 +865,8 @@ export function buildRoomsAndProps(
   let showerRunning = false;
   interactables.push({
     id: 'rain_shower',
-    label: 'Glass Rain Shower',
-    actionVerb: 'Turn On / Off',
+    label: 'دوش بارانی شیشه‌ای',
+    actionVerb: 'باز / بسته کردن دوش',
     roomId: 'bathroom',
     secretId: 'shower_toggle',
     mesh: showerGlass,
@@ -875,7 +876,7 @@ export function buildRoomsAndProps(
       showerRunning = !showerRunning;
       villaAudio.playWaterSplash();
       if (showerRunning) onSecretTriggered('shower_toggle');
-      return showerRunning ? 'Warm rain shower flowing!' : 'Rain shower turned off.';
+      return showerRunning ? 'دوش بارانی گرم باز شد!' : 'دوش بارانی بسته شد.';
     },
   });
 
@@ -905,8 +906,8 @@ export function buildRoomsAndProps(
       let bedLampOn = true;
       interactables.push({
         id: 'bedroom_lamps',
-        label: 'Bedside Lamps',
-        actionVerb: 'Toggle Lamps',
+        label: 'چراغ‌های کنار تخت',
+        actionVerb: 'روشن / خاموش',
         roomId: 'bedroom',
         mesh: shade,
         worldPos: new THREE.Vector3(-4.5, 0.65, -4.68),
@@ -915,7 +916,7 @@ export function buildRoomsAndProps(
           bedLampOn = !bedLampOn;
           bedLampMat.emissiveIntensity = bedLampOn ? 0.75 : 0.0;
           villaAudio.playClick(bedLampOn);
-          return `Bedroom bedside lamps ${bedLampOn ? 'glowing' : 'switched off'}`;
+          return `چراغ‌های کنار تخت ${bedLampOn ? 'روشن شد' : 'خاموش شد'}`;
         },
       });
     }
@@ -937,8 +938,8 @@ export function buildRoomsAndProps(
   let wardrobeOpen = false;
   interactables.push({
     id: 'bedroom_wardrobe',
-    label: 'Oak Wardrobe',
-    actionVerb: 'Open / Close',
+    label: 'کمد چوبی بلوط',
+    actionVerb: 'باز / بسته',
     roomId: 'bedroom',
     mesh: wardDoor,
     worldPos: new THREE.Vector3(-4.12, 1.1, -2.4),
@@ -946,7 +947,7 @@ export function buildRoomsAndProps(
     onInteract: () => {
       wardrobeOpen = !wardrobeOpen;
       villaAudio.playDoor(wardrobeOpen);
-      return `Bedroom wardrobe ${wardrobeOpen ? 'opened' : 'closed'}`;
+      return `کمد اتاق خواب ${wardrobeOpen ? 'باز شد' : 'بسته شد'}`;
     },
   });
 

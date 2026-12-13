@@ -1,16 +1,18 @@
 'use client';
 
-import { X, Sun, Sunset, Moon, Sparkles, Check } from 'lucide-react';
-import { VILLA_SECRETS } from '@/lib/villa/floorPlan';
-import type { FloorStyle, RoofMode, TimeOfDay, WallTone } from '@/lib/villa/types';
+import { X, Sun, Sunset, Moon, Sparkles, Check, Maximize2, Minimize2 } from 'lucide-react';
+import { VILLA_SECRETS, toPersianDigits } from '@/lib/villa/floorPlan';
+import type { FloorStyle, LensMode, RoofMode, TimeOfDay, WallTone } from '@/lib/villa/types';
 
 interface CustomizeDrawerProps {
   open: boolean;
+  lensMode: LensMode;
   timeOfDay: TimeOfDay;
   floorStyle: FloorStyle;
   wallTone: WallTone;
   roofMode: RoofMode;
   triggeredSecrets: string[];
+  onSetLensMode: (l: LensMode) => void;
   onSetTimeOfDay: (t: TimeOfDay) => void;
   onSetFloorStyle: (f: FloorStyle) => void;
   onSetWallTone: (w: WallTone) => void;
@@ -20,11 +22,13 @@ interface CustomizeDrawerProps {
 
 export default function CustomizeDrawer({
   open,
+  lensMode,
   timeOfDay,
   floorStyle,
   wallTone,
   roofMode,
   triggeredSecrets,
+  onSetLensMode,
   onSetTimeOfDay,
   onSetFloorStyle,
   onSetWallTone,
@@ -33,36 +37,41 @@ export default function CustomizeDrawer({
 }: CustomizeDrawerProps) {
   if (!open) return null;
 
+  const lenses: Array<{ id: LensMode; label: string; icon: typeof Maximize2 }> = [
+    { id: 'normal', label: 'نمای استاندارد (خودکار)', icon: Minimize2 },
+    { id: 'wide', label: 'لنز عریض (واید)', icon: Maximize2 },
+  ];
+
   const times: Array<{ id: TimeOfDay; label: string; icon: typeof Sun }> = [
-    { id: 'morning', label: 'Morning', icon: Sun },
-    { id: 'golden', label: 'Golden', icon: Sunset },
-    { id: 'twilight', label: 'Twilight', icon: Sparkles },
-    { id: 'night', label: 'Night', icon: Moon },
+    { id: 'morning', label: 'صبح', icon: Sun },
+    { id: 'golden', label: 'طلایی', icon: Sunset },
+    { id: 'twilight', label: 'گرگ‌ومیش', icon: Sparkles },
+    { id: 'night', label: 'شب', icon: Moon },
   ];
 
   const floors: Array<{ id: FloorStyle; label: string }> = [
-    { id: 'oak', label: 'Oak Parquet' },
-    { id: 'marble', label: 'Carrara Marble' },
-    { id: 'terrazzo', label: 'Terrazzo' },
+    { id: 'oak', label: 'پارکت بلوط' },
+    { id: 'marble', label: 'مرمر کارارا' },
+    { id: 'terrazzo', label: 'ترازو' },
   ];
 
   const walls: Array<{ id: WallTone; label: string }> = [
-    { id: 'limestone', label: 'Limestone' },
-    { id: 'sage', label: 'Sage Plaster' },
-    { id: 'slate', label: 'Slate Stone' },
+    { id: 'limestone', label: 'سنگ آهک' },
+    { id: 'sage', label: 'گچ مریم‌گلی' },
+    { id: 'slate', label: 'سنگ اسلیت' },
   ];
 
   const roofs: Array<{ id: RoofMode; label: string }> = [
-    { id: 'auto', label: 'Auto' },
-    { id: 'show', label: 'Full Roof' },
-    { id: 'cutaway', label: 'Cutaway' },
+    { id: 'auto', label: 'خودکار' },
+    { id: 'show', label: 'سقف کامل' },
+    { id: 'cutaway', label: 'برش سقفی' },
   ];
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Villa atmosphere and materials"
+      aria-label="تنظیمات فضا، لنز و متریال ویلا"
       className="fixed inset-0 z-40 bg-[#0d1015]/75 flex items-end sm:items-center justify-center sm:p-4"
       onClick={onClose}
     >
@@ -73,12 +82,12 @@ export default function CustomizeDrawer({
         <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden" />
         <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/10">
           <h2 className="font-display text-xl font-semibold">
-            Atmosphere & Finishes
+            فضا، نور و متریال
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close customization panel"
+            aria-label="بستن پنل تنظیمات"
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/15"
           >
             <X className="w-5 h-5" />
@@ -86,10 +95,38 @@ export default function CustomizeDrawer({
         </div>
 
         <div className="mt-4 space-y-5">
+          {/* Camera Lens */}
+          <div>
+            <div className="text-xs font-medium text-[#b5afa2] mb-2">
+              زاویه دید و لنز دوربین
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {lenses.map((l) => {
+                const Icon = l.icon;
+                const active = lensMode === l.id;
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => onSetLensMode(l.id)}
+                    className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[#e3b868] text-[#14171c] border-[#f5d287]'
+                        : 'bg-white/5 text-[#e6e0d4] border-white/10 hover:bg-white/10'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{l.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Time of Day */}
           <div>
             <div className="text-xs font-medium text-[#b5afa2] mb-2">
-              Sun & Lighting Mood
+              نور خورشید و زمان روز
             </div>
             <div className="grid grid-cols-4 gap-2">
               {times.map((t) => {
@@ -117,7 +154,7 @@ export default function CustomizeDrawer({
           {/* Floor Finish */}
           <div>
             <div className="text-xs font-medium text-[#b5afa2] mb-2">
-              Floor Material
+              متریال کف
             </div>
             <div className="grid grid-cols-3 gap-2">
               {floors.map((f) => {
@@ -143,7 +180,7 @@ export default function CustomizeDrawer({
           {/* Wall Palette */}
           <div>
             <div className="text-xs font-medium text-[#b5afa2] mb-2">
-              Interior Plaster Palette
+              رنگ و بافت دیوارهای داخلی
             </div>
             <div className="grid grid-cols-3 gap-2">
               {walls.map((w) => {
@@ -169,7 +206,7 @@ export default function CustomizeDrawer({
           {/* Roof Cutaway */}
           <div>
             <div className="text-xs font-medium text-[#b5afa2] mb-2">
-              Roof Visibility
+              نمایش سقف
             </div>
             <div className="grid grid-cols-3 gap-2">
               {roofs.map((r) => {
@@ -195,9 +232,9 @@ export default function CustomizeDrawer({
           {/* Interactive Villa Secrets Checklist */}
           <div className="pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-xs text-[#b5afa2] mb-2">
-              <span>Interactive Villa Experiences</span>
+              <span>تجربه‌های تعاملی ویلا</span>
               <span className="font-mono-num text-[#e3b868]">
-                {triggeredSecrets.length}/{VILLA_SECRETS.length}
+                {toPersianDigits(triggeredSecrets.length)}/{toPersianDigits(VILLA_SECRETS.length)}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
